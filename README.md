@@ -1,4 +1,7 @@
 Explode Arena for Android
+
+Please note that all of the project was assisted by AI tools and the code is manually reviewed.
+
 An unofficial Android remake of Infinite Dreams’ old Symbian game. I wanted to play it on a modern phone and keep the bits I remembered (possibly adding more stuff as time goes on).
 
 The game is written in Kotlin and plays in portrait mode. Move with the on-screen D-pad, drop bombs, and try to get around a corner before they go off. Power-ups give you things like extra bombs and a longer blast. You lose your power-ups when you die, so enjoy them while they last.
