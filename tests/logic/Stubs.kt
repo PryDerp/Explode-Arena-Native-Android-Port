@@ -1,7 +1,7 @@
 package it.pryder.explodearena
 import android.graphics.*
 class Anim(val frames:Int=32, val name:String="") { fun draw(c:Canvas,f:Int,x:Float,y:Float,p:Paint) { c.spriteCalls.add(name to p.xfermode?.mode) } }
-class Obj(val kind:Int,val x:Int,val y:Int,val key:Int=0,val exit:Boolean=false,val id:Int=0) { val cx get()=x/16; val cy get()=y/16 }
+class Obj(val kind:Int,val x:Int,val y:Int,val key:Int=0,val exit:Boolean=false,val id:Int=0,val enemyType:Int=7,val enemyVariant:Int=0,val enemyController:Int=0,val enemyResetPosition:Boolean=false) { val cx get()=x/16; val cy get()=y/16 }
 class Level(val objects:List<Obj>, val gridW:Int=9,val gridH:Int=9, val bonusChance:Int=59) {
  val grid=IntArray(gridW*gridH){if(it%gridW==0 || it%gridW==gridW-1 || it/gridW==0 || it/gridW==gridH-1) WALL else FREE}
  fun cell(x:Int,y:Int)=if(x in 0 until gridW && y in 0 until gridH) grid[y*gridW+x] else WALL

@@ -684,6 +684,37 @@ fun main(){
  check(dmSeries.round==2 && dmSeries.cupsFor(0)==1 && dmSeries.cupsFor(1)==1)
  println("PASS deathmatch points reset per round while cups accumulate once per winner")
 
+ val originalEnemies=(4..11).mapIndexed { i, typ -> Obj(66,(i%4+2)*16+8,(i/4+4)*16+8,enemyType=typ,enemyVariant=3) }
+ val creatures=Game(Assets(Level(listOf(obj(63,2,2))+originalEnemies)),Mode.ADVENTURE,0,"worker",0)
+ check(creatures.aliens.map { it.creatureType } == (4..11).toList() && creatures.aliens.all { it.creatureVariant==3 })
+ check(creatures.aliens.map { it.speed } == listOf(179,179,281,307,332,256,128,128).map { it/256f*Original.TICKS_PER_SECOND })
+ println("PASS eight original arcade enemy IDs and fixed-point speeds")
+ for(typ in 4..11) for(dir in 0..3) for(moving in listOf(false,true)) {
+     val clip=OriginalCharacterMotion.enemyMovement(typ,dir,moving)
+     check(clip.asset=="enemy_$typ" && clip.frames.isNotEmpty() && clip.frames.all { it in 0 until (if(typ>=10) 16 else 32) })
+ }
+ println("PASS all 64 original enemy idle and movement clips stay inside atlas")
+ val scene=android.graphics.Canvas(); creatures.draw(scene,android.graphics.Paint())
+ check((4..11).all { typ -> scene.spriteCalls.any { it.first=="enemy_$typ" } })
+ println("PASS each original arcade enemy draws its own atlas")
+
+ check((4..11).map(OriginalCharacterMotion::enemyController)==listOf(2,2,3,3,5,3,4,4))
+ check(OriginalCharacterMotion.enemyPatrolDirection(UP,200){true}==UP)
+ check(OriginalCharacterMotion.enemyPatrolDirection(UP,63){true}==RIGHT)
+ check(OriginalCharacterMotion.enemyPatrolDirection(UP,64){true}==LEFT)
+ check(OriginalCharacterMotion.enemyPatrolDirection(UP,200){it==LEFT}==LEFT)
+ check(OriginalCharacterMotion.enemyPatrolDirection(UP,200){false}==-1)
+ println("PASS original creature controller mapping and patrol turn rule")
+ fun enemyGame(typ:Int, controller:Int, cx:Int=3,cy:Int=3):Game = Game(Assets(Level(listOf(obj(63,2,2),Obj(66,cx*16+8,cy*16+8,enemyType=typ,enemyController=controller)))),Mode.ADVENTURE,0,"worker",0).also { it.human.invulnerable=100f }
+ val chaser43=enemyGame(6,3,6,6); val enemy43=chaser43.aliens.single();check(enemy43.chasing); enemy43.controllerLeft=.005f;chaser43.update(.01f);check(!enemy43.chasing);enemy43.controllerLeft=.005f;chaser43.update(.01f);check(enemy43.chasing)
+ println("PASS alternating creature controller switches between patrol and chase")
+ val bomber43=enemyGame(8,5);bomber43.update(.01f);val alienBomb43=bomber43.bombs.single();check(alienBomb43.owner==null && alienBomb43.range==1 && !alienBomb43.remote);check(bomber43.human.activeBombs==0);alienBomb43.timer=0f;bomber43.update(.01f);check(alienBomb43 !in bomber43.bombs && bomber43.flames.isNotEmpty() && bomber43.human.activeBombs==0)
+ println("PASS creature-owned bomb detonates without altering player bomb counters")
+ val patrol43=enemyGame(4,2);patrol43.update(.01f);check(patrol43.bombs.isEmpty() && !patrol43.aliens.single().chasing)
+ println("PASS patrol creatures do not place bombs")
+ check((4..11).all { OriginalCharacterMotion.enemyYOffset(it)==4f })
+ println("PASS original creature rendering Y offset")
+
  }
 
 }

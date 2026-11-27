@@ -41,7 +41,7 @@ class Layer(val type: Int, val x: Int, val y: Int, val w: Int, val h: Int, val t
 }
 
 /** Oggetto del livello originale: 63 partenza, 66 alieno, 68 chiave, 69 cancello, 64 teletrasporto, 71 piattaforma rotante. */
-class LevelObject(val kind: Int, val x: Int, val y: Int, val key: Int = 0, val exit: Boolean = false, val id: Int = 0) {
+class LevelObject(val kind: Int, val x: Int, val y: Int, val key: Int = 0, val exit: Boolean = false, val id: Int = 0, val enemyType: Int = 7, val enemyVariant: Int = 0, val enemyController: Int = 0, val enemyResetPosition: Boolean = false) {
     val cx get() = x / Level.CELL
     val cy get() = y / Level.CELL
 }
@@ -116,7 +116,7 @@ class Level(
             for (i in 0 until oa.length()) {
                 val o = oa.getJSONObject(i)
                 objects += LevelObject(o.getInt("kind"), o.getInt("x"), o.getInt("y"),
-                    o.optInt("key", 0), o.optInt("exit", 0) != 0, o.optInt("id", 0))
+                    o.optInt("key", 0), o.optInt("exit", 0) != 0, o.optInt("id", 0), o.optInt("enemyType", 7), o.optInt("enemyVariant", 0), o.optInt("enemyController", 0), o.optBoolean("enemyResetPosition", false))
             }
             val g = json.getJSONArray("grid")
             val grid = IntArray(g.length()) { g.getInt(it) }

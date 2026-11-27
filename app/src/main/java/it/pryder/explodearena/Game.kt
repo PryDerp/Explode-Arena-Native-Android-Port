@@ -315,8 +315,8 @@ class Fighter(
     var carrying: Base? = null      // bandiera nemica trasportata (ruba bandiera)
 }
 
-class Bomb(var cx: Int, var cy: Int, val owner: Fighter, val range: Int) {
-    val remote = owner.remote
+class Bomb(var cx: Int, var cy: Int, val owner: Fighter?, val range: Int) {
+    val remote = owner?.remote == true
     var timer = if (remote) Float.POSITIVE_INFINITY else Original.FUSE_SECONDS
     var animT = 0f
     var slideDir = -1
@@ -334,7 +334,14 @@ class Bonus(val cx: Int, val cy: Int, val type: String, val letter: Int = -1) { 
 
 class Effect(val anim: Anim, val x: Float, val y: Float, val fps: Float = 20f) { var t = 0f }
 
-class Alien(cx: Int, cy: Int) : Walker(cx, cy, Original.ALIEN_SPEED) { var alive = true }
+class Alien(cx: Int, cy: Int, val creatureType: Int = 7, val creatureVariant: Int = 0,
+            val controller: Int = OriginalCharacterMotion.enemyController(creatureType),
+            val resetPositionOnRestart: Boolean = false) : Walker(cx, cy, OriginalCharacterMotion.enemySpeed(creatureType)) {
+    var alive = true
+    var chasing = controller != 2
+    var controllerLeft = 160f / Original.TICKS_PER_SECOND
+    var bombCooldown = 0f
+}
 
 /** Cancello: si apre con la chiave dello stesso numero; uno per livello è l'uscita. */
 class Door(val cx: Int, val cy: Int, val key: Int, val exit: Boolean, val horizontal: Boolean) {
@@ -436,7 +443,6 @@ class Game(
     private val puff = assets.anim("puff")
     private val respawn = assets.anim("respawn")
     private val ctfReappear = assets.anim("ctf_reappear")
-    private val alienAnim = assets.anim("alien")
     private val flameAnims = listOf("flame_center", "flame_up", "flame_v", "flame_down", "flame_left", "flame_h", "flame_right")
         .associateWith { assets.anim(it) }
     private val doorH = assets.anim("door_h")
@@ -506,7 +512,8 @@ class Game(
             for (o in level.objects.filter { it.kind == 66 }) {
                 val c = nearestOpen(o.cx, o.cy, aliens.map { it.cx to it.cy }.toSet())
                 if (level.cell(c.first, c.second) == Level.BRICK) level.setCell(c.first, c.second, Level.FREE)
-                aliens += Alien(c.first, c.second)
+                aliens += Alien(c.first, c.second, o.enemyType, o.enemyVariant,
+                    o.enemyController.takeIf { it in 2..5 } ?: OriginalCharacterMotion.enemyController(o.enemyType), o.enemyResetPosition)
             }
         }
         human = fighters[0]
@@ -855,13 +862,50 @@ class Game(
     }
 
     private fun updateAlien(a: Alien, dt: Float) {
+        // ARM 0x10002684: type 2 patrol; type 3 alternates; 4/5 pursue.
+        if (a.controller == 3) {
+            a.controllerLeft -= dt
+            while (a.controllerLeft <= 0f) {
+                a.chasing = !a.chasing
+                a.controllerLeft += 160f / Original.TICKS_PER_SECOND
+            }
+        }
+        a.bombCooldown = maxOf(0f, a.bombCooldown - dt)
+        val target = fighters.filter { it.alive && !it.out }.minByOrNull {
+            abs(it.cellX - a.cellX) + abs(it.cellY - a.cellY)
+        }
+        // Event 10 / 0x1002f01c: controller 5 only; 96 tick cooldown, no fighter owner.
+        // Near-player trigger recovered; the full original event scheduler is not ported.
+        if (a.controller == 5 && a.bombCooldown <= 0f && target != null &&
+            abs(target.cellX - a.cellX) <= 1 && abs(target.cellY - a.cellY) <= 1) {
+            a.bombCooldown = 96f / Original.TICKS_PER_SECOND
+            if (walkable(a.cellX, a.cellY)) {
+                bombs += Bomb(a.cellX, a.cellY, null, Original.INITIAL_RANGE)
+                playAt("bomb_place", a.cellX * Level.CELL + 8f, a.cellY * Level.CELL + 8f)
+            }
+        }
         var left = dt
         var guard = 0
         while (left > 0f && guard++ < 3) {
             if (a.moving) { left = a.advance(left); continue }
-            val options = (0..3).filter { walkable(a.cx + DX[it], a.cy + DY[it]) }
-            if (options.isEmpty()) { a.animT += dt; break }
-            val d = if (a.dir in options && rnd.nextFloat() < 0.75f) a.dir else options[rnd.nextInt(options.size)]
+            fun canMove(d: Int) = walkable(a.cx + DX[d], a.cy + DY[d])
+            var d = -1
+            if (a.chasing && target != null) {
+                val w = level.gridW; val h = level.gridH
+                val flags = IntArray(w*h) { i ->
+                    val x = i%w; val y = i/w
+                    (when (level.cell(x,y)) {
+                        Level.WALL -> OriginalAi.SOLID
+                        Level.BRICK -> OriginalAi.BRICK
+                        else -> 0
+                    }) or (if (bombAt(x,y) != null) OriginalAi.BOMB else 0)
+                }
+                val blocked = BooleanArray(w*h) { i -> doorAt(i%w,i/w)?.open == false }
+                d = OriginalAi.firstStep(w,h,flags,blocked,a.cy*w+a.cx,
+                    intArrayOf(target.cellY*w+target.cellX), 7, actorMask=OriginalAi.NORMAL_ACTOR_MASK)
+            }
+            if (d < 0 || !canMove(d)) d = OriginalCharacterMotion.enemyPatrolDirection(a.dir, aiRandom.nextByte(), ::canMove)
+            if (d < 0) { a.animT += dt; break }
             a.startMove(d)
         }
     }
@@ -892,7 +936,7 @@ class Game(
 
     private fun explode(b: Bomb) {
         if (!bombs.remove(b)) return
-        b.owner.activeBombs--
+        b.owner?.let { it.activeBombs-- }
         // ARM 0x1002fadc: sound table slot 4 = bomb_explode2.wav.
         playAt("bomb_explode2", b.cx * Level.CELL + 8f, b.cy * Level.CELL + 8f)
         flames += Flame(b.cx, b.cy, "flame_center", b.owner)
@@ -921,8 +965,8 @@ class Game(
                         val type = Original.bonusType(rec)
                         if (type != null) bonuses += Bonus(cx, cy, type, if (type == "life") rec - 12 else -1)
                     }
-                    flames += Flame(cx, cy, if (b.owner.piercing && i<b.range) mids[d] else ends[d], b.owner)
-                    if (!b.owner.piercing) break
+                    flames += Flame(cx, cy, if (b.owner?.piercing == true && i<b.range) mids[d] else ends[d], b.owner)
+                    if (b.owner?.piercing != true) break
                     continue
                 }
                 bombAt(cx, cy)?.let { it.timer = minOf(it.timer, 0.05f) }   // reazione a catena
@@ -1063,7 +1107,7 @@ class Game(
                 val c = level.cell(cx, cy)
                 if (c == Level.WALL || doorAt(cx, cy)?.open == false) break
                 mark(cx, cy)
-                if (c == Level.BRICK && !b.owner.piercing) break
+                if (c == Level.BRICK && b.owner?.piercing != true) break
             }
         }
         return m
@@ -1118,7 +1162,7 @@ class Game(
             val cell = level.cell(x, y)
             if (cell == Level.WALL || doorAt(x, y)?.open == false) break
             result += y * level.gridW + x
-            if (cell == Level.BRICK && !b.owner.piercing) break
+            if (cell == Level.BRICK && b.owner?.piercing != true) break
         }
         return result
     }
@@ -1361,8 +1405,8 @@ class Game(
         val drawables = (aliens.map { it as Walker } + fighters.filter { !it.out }).sortedBy { it.y }
         for (w in drawables) {
             if (w is Alien) {
-                val clip = OriginalCharacterMotion.movement("alien", w.dir, w.visualMoving)
-                alienAnim.draw(c, clip.at(w.visualT), w.x, w.spriteY, p)
+                val clip = OriginalCharacterMotion.enemyMovement(w.creatureType, w.dir, w.visualMoving)
+                assets.anim(clip.asset).draw(c, clip.at(w.visualT), w.x, w.y - OriginalCharacterMotion.enemyYOffset(w.creatureType), p)
             } else if (w is Fighter) {
                 if (!w.alive) {
                     if (ctf && w.reappearT >= 0f) {

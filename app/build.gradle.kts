@@ -11,8 +11,8 @@ android {
         applicationId = "it.pryder.explodearena"
         minSdk = 24
         targetSdk = 34
-        versionCode = 41
-        versionName = "0.41"
+        versionCode = 43
+        versionName = "0.43"
     }
     buildTypes {
         release { isMinifyEnabled = false }

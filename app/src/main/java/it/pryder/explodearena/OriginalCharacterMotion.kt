@@ -80,4 +80,110 @@ internal object OriginalCharacterMotion {
     fun movement(character: String, direction: Int, moving: Boolean): Clip =
         clips(character)[idleState[direction.coerceIn(0,3)] + if (moving) 1 else 0]
     fun death(character: String): Clip = clips(character)[8]
+
+    // Original creature records 4..11, atlas 19..26.
+    private val enemies = mapOf(
+        4 to listOf(
+            clip("enemy_4", r(16,16,0,1)),
+            clip("enemy_4", r(16,23,3,1)),
+            clip("enemy_4", r(0,0,0,1)),
+            clip("enemy_4", r(0,7,3,1)),
+            clip("enemy_4", r(24,24,0,1)),
+            clip("enemy_4", r(24,31,3,1)),
+            clip("enemy_4", r(24,24,0,1)),
+            clip("enemy_4", r(8,15,3,1)),
+        ),
+        5 to listOf(
+            clip("enemy_5", r(16,16,0,1)),
+            clip("enemy_5", r(16,23,3,1)),
+            clip("enemy_5", r(0,0,0,1)),
+            clip("enemy_5", r(0,7,3,1)),
+            clip("enemy_5", r(24,24,0,1)),
+            clip("enemy_5", r(24,31,3,1)),
+            clip("enemy_5", r(8,8,0,1)),
+            clip("enemy_5", r(8,15,3,1)),
+        ),
+        6 to listOf(
+            clip("enemy_6", r(16,16,0,1)),
+            clip("enemy_6", r(16,23,3,1)),
+            clip("enemy_6", r(0,0,0,1)),
+            clip("enemy_6", r(0,7,3,1)),
+            clip("enemy_6", r(24,24,0,1)),
+            clip("enemy_6", r(24,31,3,1)),
+            clip("enemy_6", r(8,8,0,1)),
+            clip("enemy_6", r(8,15,3,1)),
+        ),
+        7 to listOf(
+            clip("enemy_7", r(16,16,0,1)),
+            clip("enemy_7", r(16,23,2,1)),
+            clip("enemy_7", r(0,0,0,1)),
+            clip("enemy_7", r(0,7,2,1)),
+            clip("enemy_7", r(24,24,0,1)),
+            clip("enemy_7", r(24,31,2,1)),
+            clip("enemy_7", r(8,8,0,1)),
+            clip("enemy_7", r(8,15,2,1)),
+        ),
+        8 to listOf(
+            clip("enemy_8", r(16,16,0,1)),
+            clip("enemy_8", r(16,23,2,1)),
+            clip("enemy_8", r(0,0,0,1)),
+            clip("enemy_8", r(0,7,2,1)),
+            clip("enemy_8", r(23,23,0,1)),
+            clip("enemy_8", r(24,31,2,1)),
+            clip("enemy_8", r(8,8,0,1)),
+            clip("enemy_8", r(8,15,2,1)),
+        ),
+        9 to listOf(
+            clip("enemy_9", r(16,16,0,1)),
+            clip("enemy_9", r(16,23,3,1)),
+            clip("enemy_9", r(0,0,0,1)),
+            clip("enemy_9", r(0,7,3,1)),
+            clip("enemy_9", r(24,24,0,1)),
+            clip("enemy_9", r(24,31,3,1)),
+            clip("enemy_9", r(8,8,0,1)),
+            clip("enemy_9", r(8,15,3,1)),
+        ),
+        10 to listOf(
+            clip("enemy_10", r(8,8,0,1)),
+            clip("enemy_10", r(8,11,2,1)),
+            clip("enemy_10", r(0,0,0,1)),
+            clip("enemy_10", r(0,3,2,1)),
+            clip("enemy_10", r(12,12,0,1)),
+            clip("enemy_10", r(12,15,2,1)),
+            clip("enemy_10", r(4,4,0,1)),
+            clip("enemy_10", r(4,7,2,1)),
+        ),
+        11 to listOf(
+            clip("enemy_11", r(8,8,0,1)),
+            clip("enemy_11", r(8,11,2,1)),
+            clip("enemy_11", r(0,0,0,1)),
+            clip("enemy_11", r(0,3,2,1)),
+            clip("enemy_11", r(12,12,0,1)),
+            clip("enemy_11", r(12,15,2,1)),
+            clip("enemy_11", r(4,4,0,1)),
+            clip("enemy_11", r(4,7,2,1)),
+        ),
+    )
+    private val enemySpeeds = intArrayOf(179,179,281,307,332,256,128,128)
+    fun enemySpeed(type: Int): Float = enemySpeeds[(type.takeIf { it in 4..11 } ?: 7)-4] / 256f * Original.TICKS_PER_SECOND
+    // Original renderer 0x1002e768-0x1002e778 subtracts 4 from Y.
+    fun enemyYOffset(@Suppress("UNUSED_PARAMETER") type: Int): Float = 4f
+    fun enemyController(type: Int): Int = when (type) {
+        4,5 -> 2
+        8 -> 5
+        10,11 -> 4
+        else -> 3
+    }
+    // Original patrol 0x10002e0c-0x10002f2c; previous is the port's current facing.
+    fun enemyPatrolDirection(previous: Int, byte: Int, canMove: (Int) -> Boolean): Int {
+        val turn = if (byte and 1 != 0) 1 else -1
+        var d = if (byte <= 64) (previous + turn + 4) % 4 else previous
+        repeat(4) {
+            if (canMove(d)) return d
+            d = (d + turn + 4) % 4
+        }
+        return -1
+    }
+    fun enemyMovement(type: Int, direction: Int, moving: Boolean): Clip =
+        enemies.getValue(type.takeIf { it in 4..11 } ?: 7)[idleState[direction.coerceIn(0,3)] + if (moving) 1 else 0]
 }
