@@ -1,0 +1,141 @@
+package it.pryder.explodearena
+
+import android.content.res.AssetManager
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.Rect
+import org.json.JSONObject
+
+/** Tileset 8x8 estratto dal gioco originale (tiles_arena.png, 32 tile per riga). */
+class TileSet(assets: AssetManager, file: String) {
+    val bitmap: Bitmap = assets.open(file).use { BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inScaled = false })!!.apply { density = Bitmap.DENSITY_NONE } }
+    private val cols = bitmap.width / TILE
+    private val src = Rect()
+    private val dst = Rect()
+
+    fun draw(canvas: Canvas, value: Int, x: Int, y: Int, paint: Paint) {
+        val index = value and 0x0FFF
+        src.set((index % cols) * TILE, (index / cols) * TILE, (index % cols) * TILE + TILE, (index / cols) * TILE + TILE)
+        dst.set(x, y, x + TILE, y + TILE)
+        val flipH = (value and 0x4000) != 0
+        val flipV = (value and 0x2000) != 0
+        if (!flipH && !flipV) {
+            canvas.drawBitmap(bitmap, src, dst, paint)
+        } else {
+            canvas.save()
+            canvas.scale(if (flipH) -1f else 1f, if (flipV) -1f else 1f, x + TILE / 2f, y + TILE / 2f)
+            canvas.drawBitmap(bitmap, src, dst, paint)
+            canvas.restore()
+        }
+    }
+
+    companion object { const val TILE = 8 }
+}
+
+class Layer(val type: Int, val x: Int, val y: Int, val w: Int, val h: Int, val tiles: IntArray) {
+    fun tileAt(col: Int, row: Int): Int =
+        if (col in 0 until w && row in 0 until h) tiles[row * w + col] else -1
+}
+
+/** Oggetto del livello originale: 63 partenza, 66 alieno, 68 chiave, 69 cancello, 64 teletrasporto, 71 piattaforma rotante. */
+class LevelObject(val kind: Int, val x: Int, val y: Int, val key: Int = 0, val exit: Boolean = false, val id: Int = 0) {
+    val cx get() = x / Level.CELL
+    val cy get() = y / Level.CELL
+}
+
+/**
+ * Livello originale convertito: strati di tile + griglia di gioco a celle 16x16
+ * (0 = libero, 1 = muro, 2 = blocco distruttibile).
+ */
+class Level(
+    val index: Int,
+    val width: Int, val height: Int,
+    val layers: List<Layer>, val objects: List<LevelObject>,
+    val gridW: Int, val gridH: Int, val grid: IntArray,
+    private val brickLayers: Set<Int>,
+    val music: Int = 0,
+    /** Probabilità di bonus del livello (intestazione originale, offset 0x50). */
+    val bonusChance: Int = 59,
+) {
+    fun cell(cx: Int, cy: Int): Int =
+        if (cx in 0 until gridW && cy in 0 until gridH) grid[cy * gridW + cx] else WALL
+
+    fun setCell(cx: Int, cy: Int, v: Int) {
+        if (cx in 0 until gridW && cy in 0 until gridH) grid[cy * gridW + cx] = v
+    }
+
+    /** Disegna lo sfondo fisso (tutti gli strati tranne i blocchi distruttibili). */
+    fun prerender(tileSet: TileSet): Bitmap {
+        val bmp = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bmp)
+        canvas.drawColor(Color.BLACK)
+        val paint = Paint().apply { isFilterBitmap = false }
+        layers.forEachIndexed { i, layer ->
+            if (i in brickLayers) return@forEachIndexed
+            for (row in 0 until layer.h) for (col in 0 until layer.w) {
+                val v = layer.tiles[row * layer.w + col]
+                if (v >= 0) tileSet.draw(canvas, v, layer.x + col * TileSet.TILE, layer.y + row * TileSet.TILE, paint)
+            }
+        }
+        return bmp
+    }
+
+    /** Disegna un blocco distruttibile (2x2 tile) se la cella lo contiene ancora. */
+    fun drawBrick(c: Canvas, tileSet: TileSet, cx: Int, cy: Int, paint: Paint) {
+        for (li in brickLayers) {
+            val l = layers[li]
+            for (dy in 0..1) for (dx in 0..1) {
+                val col = cx * 2 + dx - l.x / TileSet.TILE
+                val row = cy * 2 + dy - l.y / TileSet.TILE
+                val v = l.tileAt(col, row)
+                if (v > 0) tileSet.draw(c, v, cx * CELL + dx * TileSet.TILE, cy * CELL + dy * TileSet.TILE, paint)
+            }
+        }
+    }
+
+    companion object {
+        const val CELL = 16
+        const val FREE = 0; const val WALL = 1; const val BRICK = 2
+
+        fun load(assets: AssetManager, index: Int): Level {
+            val text = assets.open("levels/lvl%03d.json".format(index)).bufferedReader().use { it.readText() }
+            val json = JSONObject(text)
+            val layers = mutableListOf<Layer>()
+            val ja = json.getJSONArray("layers")
+            for (i in 0 until ja.length()) {
+                val l = ja.getJSONObject(i)
+                val t = l.getJSONArray("tiles")
+                val tiles = IntArray(t.length()) { t.getInt(it) }
+                layers += Layer(l.getInt("type"), l.getInt("x"), l.getInt("y"), l.getInt("w"), l.getInt("h"), tiles)
+            }
+            val objects = mutableListOf<LevelObject>()
+            val oa = json.getJSONArray("objects")
+            for (i in 0 until oa.length()) {
+                val o = oa.getJSONObject(i)
+                objects += LevelObject(o.getInt("kind"), o.getInt("x"), o.getInt("y"),
+                    o.optInt("key", 0), o.optInt("exit", 0) != 0, o.optInt("id", 0))
+            }
+            val g = json.getJSONArray("grid")
+            val grid = IntArray(g.length()) { g.getInt(it) }
+            val bl = json.getJSONArray("brickLayers")
+            val bricks = (0 until bl.length()).map { bl.getInt(it) }.toSet()
+            return Level(index, json.getInt("width"), json.getInt("height"), layers, objects,
+                json.getInt("gridW"), json.getInt("gridH"), grid, bricks, json.optInt("music", 0), json.optInt("bonusChance", 59))
+        }
+
+        fun count(assets: AssetManager): Int = assets.list("levels")?.size ?: 0
+
+        /** Livelli 0-17: avventura (chiavi, cancelli, uscita). Livelli 18-40: arene per la battaglia. */
+        val ADVENTURE_LEVELS = (0..17).toList()
+        val BATTLE_LEVELS = (18..40).toList()
+        /** Queste due arene originali hanno solo due partenze. */
+        fun maxCpus(index: Int): Int = if (index == 20 || index == 38) 1 else 3
+        /** Arene con le due basi (oggetti 64): giocabili a ruba bandiera. */
+        // Original object 71 on a free cell; flag 0x04 suggests Domination support.
+        val DOMINATION_LEVELS = listOf(18, 19, 20, 22, 24, 25, 26, 28, 29, 31, 33, 34, 35, 36, 37, 39, 40)
+        val CTF_LEVELS = listOf(18, 20, 23, 25, 26, 27, 28, 29, 32, 34, 35, 36, 40)
+    }
+}

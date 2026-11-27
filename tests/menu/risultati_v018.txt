@@ -1,0 +1,1 @@
+PASS: native paths, offsets, loops, fade, sprite frames, bounds (1001 samples)

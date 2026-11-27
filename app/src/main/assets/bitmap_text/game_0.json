@@ -1,0 +1,873 @@
+{
+ "source": "explode.nps",
+ "record_offset": 7440,
+ "count": 96,
+ "height": 10,
+ "spacing": 0,
+ "glyphs": [
+  {
+   "slot": 0,
+   "ascii": 32,
+   "x": 1,
+   "y": 1,
+   "width": 3,
+   "height": 10,
+   "advance": 3
+  },
+  {
+   "slot": 1,
+   "ascii": 33,
+   "x": 28,
+   "y": 1,
+   "width": 3,
+   "height": 10,
+   "advance": 4
+  },
+  {
+   "slot": 2,
+   "ascii": 34,
+   "x": 55,
+   "y": 1,
+   "width": 4,
+   "height": 10,
+   "advance": 5
+  },
+  {
+   "slot": 3,
+   "ascii": 35,
+   "x": 82,
+   "y": 1,
+   "width": 7,
+   "height": 10,
+   "advance": 8
+  },
+  {
+   "slot": 4,
+   "ascii": 36,
+   "x": 109,
+   "y": 1,
+   "width": 6,
+   "height": 10,
+   "advance": 7
+  },
+  {
+   "slot": 5,
+   "ascii": 37,
+   "x": 136,
+   "y": 1,
+   "width": 10,
+   "height": 10,
+   "advance": 11
+  },
+  {
+   "slot": 6,
+   "ascii": 38,
+   "x": 163,
+   "y": 1,
+   "width": 6,
+   "height": 10,
+   "advance": 7
+  },
+  {
+   "slot": 7,
+   "ascii": 39,
+   "x": 190,
+   "y": 1,
+   "width": 2,
+   "height": 10,
+   "advance": 3
+  },
+  {
+   "slot": 8,
+   "ascii": 40,
+   "x": 217,
+   "y": 1,
+   "width": 4,
+   "height": 10,
+   "advance": 5
+  },
+  {
+   "slot": 9,
+   "ascii": 41,
+   "x": 244,
+   "y": 1,
+   "width": 4,
+   "height": 10,
+   "advance": 5
+  },
+  {
+   "slot": 10,
+   "ascii": 42,
+   "x": 271,
+   "y": 1,
+   "width": 5,
+   "height": 10,
+   "advance": 6
+  },
+  {
+   "slot": 11,
+   "ascii": 43,
+   "x": 298,
+   "y": 1,
+   "width": 5,
+   "height": 10,
+   "advance": 6
+  },
+  {
+   "slot": 12,
+   "ascii": 44,
+   "x": 326,
+   "y": 1,
+   "width": 3,
+   "height": 10,
+   "advance": 4
+  },
+  {
+   "slot": 13,
+   "ascii": 45,
+   "x": 352,
+   "y": 1,
+   "width": 5,
+   "height": 10,
+   "advance": 6
+  },
+  {
+   "slot": 14,
+   "ascii": 46,
+   "x": 379,
+   "y": 1,
+   "width": 3,
+   "height": 10,
+   "advance": 4
+  },
+  {
+   "slot": 15,
+   "ascii": 47,
+   "x": 406,
+   "y": 1,
+   "width": 4,
+   "height": 10,
+   "advance": 5
+  },
+  {
+   "slot": 16,
+   "ascii": 48,
+   "x": 1,
+   "y": 13,
+   "width": 5,
+   "height": 10,
+   "advance": 6
+  },
+  {
+   "slot": 17,
+   "ascii": 49,
+   "x": 28,
+   "y": 13,
+   "width": 4,
+   "height": 10,
+   "advance": 5
+  },
+  {
+   "slot": 18,
+   "ascii": 50,
+   "x": 55,
+   "y": 13,
+   "width": 5,
+   "height": 10,
+   "advance": 6
+  },
+  {
+   "slot": 19,
+   "ascii": 51,
+   "x": 82,
+   "y": 13,
+   "width": 5,
+   "height": 10,
+   "advance": 6
+  },
+  {
+   "slot": 20,
+   "ascii": 52,
+   "x": 109,
+   "y": 13,
+   "width": 5,
+   "height": 10,
+   "advance": 6
+  },
+  {
+   "slot": 21,
+   "ascii": 53,
+   "x": 136,
+   "y": 13,
+   "width": 5,
+   "height": 10,
+   "advance": 6
+  },
+  {
+   "slot": 22,
+   "ascii": 54,
+   "x": 163,
+   "y": 13,
+   "width": 5,
+   "height": 10,
+   "advance": 6
+  },
+  {
+   "slot": 23,
+   "ascii": 55,
+   "x": 190,
+   "y": 13,
+   "width": 5,
+   "height": 10,
+   "advance": 6
+  },
+  {
+   "slot": 24,
+   "ascii": 56,
+   "x": 217,
+   "y": 13,
+   "width": 5,
+   "height": 10,
+   "advance": 6
+  },
+  {
+   "slot": 25,
+   "ascii": 57,
+   "x": 244,
+   "y": 13,
+   "width": 5,
+   "height": 10,
+   "advance": 6
+  },
+  {
+   "slot": 26,
+   "ascii": 58,
+   "x": 271,
+   "y": 13,
+   "width": 3,
+   "height": 10,
+   "advance": 4
+  },
+  {
+   "slot": 27,
+   "ascii": 59,
+   "x": 298,
+   "y": 13,
+   "width": 3,
+   "height": 10,
+   "advance": 4
+  },
+  {
+   "slot": 28,
+   "ascii": 60,
+   "x": 325,
+   "y": 13,
+   "width": 5,
+   "height": 10,
+   "advance": 6
+  },
+  {
+   "slot": 29,
+   "ascii": 61,
+   "x": 353,
+   "y": 13,
+   "width": 7,
+   "height": 10,
+   "advance": 8
+  },
+  {
+   "slot": 30,
+   "ascii": 62,
+   "x": 379,
+   "y": 13,
+   "width": 5,
+   "height": 10,
+   "advance": 6
+  },
+  {
+   "slot": 31,
+   "ascii": 63,
+   "x": 406,
+   "y": 13,
+   "width": 4,
+   "height": 10,
+   "advance": 5
+  },
+  {
+   "slot": 32,
+   "ascii": 64,
+   "x": 1,
+   "y": 25,
+   "width": 8,
+   "height": 10,
+   "advance": 9
+  },
+  {
+   "slot": 33,
+   "ascii": 65,
+   "x": 28,
+   "y": 25,
+   "width": 5,
+   "height": 10,
+   "advance": 6
+  },
+  {
+   "slot": 34,
+   "ascii": 66,
+   "x": 55,
+   "y": 25,
+   "width": 5,
+   "height": 10,
+   "advance": 6
+  },
+  {
+   "slot": 35,
+   "ascii": 67,
+   "x": 82,
+   "y": 25,
+   "width": 5,
+   "height": 10,
+   "advance": 6
+  },
+  {
+   "slot": 36,
+   "ascii": 68,
+   "x": 109,
+   "y": 25,
+   "width": 5,
+   "height": 10,
+   "advance": 6
+  },
+  {
+   "slot": 37,
+   "ascii": 69,
+   "x": 136,
+   "y": 25,
+   "width": 5,
+   "height": 10,
+   "advance": 6
+  },
+  {
+   "slot": 38,
+   "ascii": 70,
+   "x": 163,
+   "y": 25,
+   "width": 5,
+   "height": 10,
+   "advance": 6
+  },
+  {
+   "slot": 39,
+   "ascii": 71,
+   "x": 190,
+   "y": 25,
+   "width": 5,
+   "height": 10,
+   "advance": 6
+  },
+  {
+   "slot": 40,
+   "ascii": 72,
+   "x": 217,
+   "y": 25,
+   "width": 5,
+   "height": 10,
+   "advance": 6
+  },
+  {
+   "slot": 41,
+   "ascii": 73,
+   "x": 244,
+   "y": 25,
+   "width": 3,
+   "height": 10,
+   "advance": 4
+  },
+  {
+   "slot": 42,
+   "ascii": 74,
+   "x": 271,
+   "y": 25,
+   "width": 4,
+   "height": 10,
+   "advance": 5
+  },
+  {
+   "slot": 43,
+   "ascii": 75,
+   "x": 298,
+   "y": 25,
+   "width": 5,
+   "height": 10,
+   "advance": 6
+  },
+  {
+   "slot": 44,
+   "ascii": 76,
+   "x": 325,
+   "y": 25,
+   "width": 4,
+   "height": 10,
+   "advance": 5
+  },
+  {
+   "slot": 45,
+   "ascii": 77,
+   "x": 352,
+   "y": 25,
+   "width": 7,
+   "height": 10,
+   "advance": 8
+  },
+  {
+   "slot": 46,
+   "ascii": 78,
+   "x": 379,
+   "y": 25,
+   "width": 5,
+   "height": 10,
+   "advance": 6
+  },
+  {
+   "slot": 47,
+   "ascii": 79,
+   "x": 406,
+   "y": 25,
+   "width": 5,
+   "height": 10,
+   "advance": 6
+  },
+  {
+   "slot": 48,
+   "ascii": 80,
+   "x": 1,
+   "y": 37,
+   "width": 5,
+   "height": 10,
+   "advance": 6
+  },
+  {
+   "slot": 49,
+   "ascii": 81,
+   "x": 28,
+   "y": 37,
+   "width": 5,
+   "height": 10,
+   "advance": 6
+  },
+  {
+   "slot": 50,
+   "ascii": 82,
+   "x": 55,
+   "y": 37,
+   "width": 5,
+   "height": 10,
+   "advance": 6
+  },
+  {
+   "slot": 51,
+   "ascii": 83,
+   "x": 82,
+   "y": 37,
+   "width": 5,
+   "height": 10,
+   "advance": 6
+  },
+  {
+   "slot": 52,
+   "ascii": 84,
+   "x": 109,
+   "y": 37,
+   "width": 5,
+   "height": 10,
+   "advance": 6
+  },
+  {
+   "slot": 53,
+   "ascii": 85,
+   "x": 136,
+   "y": 37,
+   "width": 5,
+   "height": 10,
+   "advance": 6
+  },
+  {
+   "slot": 54,
+   "ascii": 86,
+   "x": 163,
+   "y": 37,
+   "width": 5,
+   "height": 10,
+   "advance": 6
+  },
+  {
+   "slot": 55,
+   "ascii": 87,
+   "x": 190,
+   "y": 37,
+   "width": 7,
+   "height": 10,
+   "advance": 8
+  },
+  {
+   "slot": 56,
+   "ascii": 88,
+   "x": 217,
+   "y": 37,
+   "width": 5,
+   "height": 10,
+   "advance": 6
+  },
+  {
+   "slot": 57,
+   "ascii": 89,
+   "x": 244,
+   "y": 37,
+   "width": 5,
+   "height": 10,
+   "advance": 6
+  },
+  {
+   "slot": 58,
+   "ascii": 90,
+   "x": 271,
+   "y": 37,
+   "width": 5,
+   "height": 10,
+   "advance": 6
+  },
+  {
+   "slot": 59,
+   "ascii": 91,
+   "x": 298,
+   "y": 37,
+   "width": 11,
+   "height": 10,
+   "advance": 12
+  },
+  {
+   "slot": 60,
+   "ascii": 92,
+   "x": 325,
+   "y": 37,
+   "width": 3,
+   "height": 10,
+   "advance": 4
+  },
+  {
+   "slot": 61,
+   "ascii": 93,
+   "x": 354,
+   "y": 37,
+   "width": 11,
+   "height": 10,
+   "advance": 12
+  },
+  {
+   "slot": 62,
+   "ascii": 94,
+   "x": 381,
+   "y": 37,
+   "width": 5,
+   "height": 10,
+   "advance": 6
+  },
+  {
+   "slot": 63,
+   "ascii": 95,
+   "x": 406,
+   "y": 37,
+   "width": 5,
+   "height": 10,
+   "advance": 6
+  },
+  {
+   "slot": 64,
+   "ascii": 96,
+   "x": 1,
+   "y": 49,
+   "width": 4,
+   "height": 10,
+   "advance": 5
+  },
+  {
+   "slot": 65,
+   "ascii": 97,
+   "x": 28,
+   "y": 49,
+   "width": 5,
+   "height": 10,
+   "advance": 6
+  },
+  {
+   "slot": 66,
+   "ascii": 98,
+   "x": 55,
+   "y": 49,
+   "width": 5,
+   "height": 10,
+   "advance": 6
+  },
+  {
+   "slot": 67,
+   "ascii": 99,
+   "x": 82,
+   "y": 49,
+   "width": 5,
+   "height": 10,
+   "advance": 6
+  },
+  {
+   "slot": 68,
+   "ascii": 100,
+   "x": 109,
+   "y": 49,
+   "width": 5,
+   "height": 10,
+   "advance": 6
+  },
+  {
+   "slot": 69,
+   "ascii": 101,
+   "x": 136,
+   "y": 49,
+   "width": 5,
+   "height": 10,
+   "advance": 6
+  },
+  {
+   "slot": 70,
+   "ascii": 102,
+   "x": 163,
+   "y": 49,
+   "width": 5,
+   "height": 10,
+   "advance": 6
+  },
+  {
+   "slot": 71,
+   "ascii": 103,
+   "x": 190,
+   "y": 49,
+   "width": 5,
+   "height": 10,
+   "advance": 6
+  },
+  {
+   "slot": 72,
+   "ascii": 104,
+   "x": 217,
+   "y": 49,
+   "width": 5,
+   "height": 10,
+   "advance": 6
+  },
+  {
+   "slot": 73,
+   "ascii": 105,
+   "x": 244,
+   "y": 49,
+   "width": 2,
+   "height": 10,
+   "advance": 3
+  },
+  {
+   "slot": 74,
+   "ascii": 106,
+   "x": 271,
+   "y": 49,
+   "width": 4,
+   "height": 10,
+   "advance": 5
+  },
+  {
+   "slot": 75,
+   "ascii": 107,
+   "x": 298,
+   "y": 49,
+   "width": 5,
+   "height": 10,
+   "advance": 6
+  },
+  {
+   "slot": 76,
+   "ascii": 108,
+   "x": 325,
+   "y": 49,
+   "width": 4,
+   "height": 10,
+   "advance": 5
+  },
+  {
+   "slot": 77,
+   "ascii": 109,
+   "x": 352,
+   "y": 49,
+   "width": 6,
+   "height": 10,
+   "advance": 7
+  },
+  {
+   "slot": 78,
+   "ascii": 110,
+   "x": 379,
+   "y": 49,
+   "width": 5,
+   "height": 10,
+   "advance": 6
+  },
+  {
+   "slot": 79,
+   "ascii": 111,
+   "x": 406,
+   "y": 49,
+   "width": 5,
+   "height": 10,
+   "advance": 6
+  },
+  {
+   "slot": 80,
+   "ascii": 112,
+   "x": 1,
+   "y": 61,
+   "width": 5,
+   "height": 10,
+   "advance": 6
+  },
+  {
+   "slot": 81,
+   "ascii": 113,
+   "x": 28,
+   "y": 61,
+   "width": 5,
+   "height": 10,
+   "advance": 6
+  },
+  {
+   "slot": 82,
+   "ascii": 114,
+   "x": 55,
+   "y": 61,
+   "width": 5,
+   "height": 10,
+   "advance": 6
+  },
+  {
+   "slot": 83,
+   "ascii": 115,
+   "x": 82,
+   "y": 61,
+   "width": 5,
+   "height": 10,
+   "advance": 6
+  },
+  {
+   "slot": 84,
+   "ascii": 116,
+   "x": 109,
+   "y": 61,
+   "width": 4,
+   "height": 10,
+   "advance": 5
+  },
+  {
+   "slot": 85,
+   "ascii": 117,
+   "x": 136,
+   "y": 61,
+   "width": 5,
+   "height": 10,
+   "advance": 6
+  },
+  {
+   "slot": 86,
+   "ascii": 118,
+   "x": 163,
+   "y": 61,
+   "width": 5,
+   "height": 10,
+   "advance": 6
+  },
+  {
+   "slot": 87,
+   "ascii": 119,
+   "x": 190,
+   "y": 61,
+   "width": 6,
+   "height": 10,
+   "advance": 7
+  },
+  {
+   "slot": 88,
+   "ascii": 120,
+   "x": 217,
+   "y": 61,
+   "width": 5,
+   "height": 10,
+   "advance": 6
+  },
+  {
+   "slot": 89,
+   "ascii": 121,
+   "x": 244,
+   "y": 61,
+   "width": 5,
+   "height": 10,
+   "advance": 6
+  },
+  {
+   "slot": 90,
+   "ascii": 122,
+   "x": 271,
+   "y": 61,
+   "width": 5,
+   "height": 10,
+   "advance": 6
+  },
+  {
+   "slot": 91,
+   "ascii": 123,
+   "x": 298,
+   "y": 61,
+   "width": 25,
+   "height": 10,
+   "advance": 26
+  },
+  {
+   "slot": 92,
+   "ascii": 124,
+   "x": 326,
+   "y": 61,
+   "width": 3,
+   "height": 10,
+   "advance": 4
+  },
+  {
+   "slot": 93,
+   "ascii": 125,
+   "x": 352,
+   "y": 61,
+   "width": 23,
+   "height": 10,
+   "advance": 24
+  },
+  {
+   "slot": 94,
+   "ascii": 126,
+   "x": 379,
+   "y": 61,
+   "width": 4,
+   "height": 10,
+   "advance": 5
+  },
+  {
+   "slot": 95,
+   "ascii": null,
+   "x": 406,
+   "y": 61,
+   "width": 16,
+   "height": 10,
+   "advance": 17
+  }
+ ]
+}

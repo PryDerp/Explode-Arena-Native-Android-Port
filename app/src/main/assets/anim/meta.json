@@ -1,0 +1,506 @@
+{
+  "bomb": {
+    "w": 16,
+    "h": 16,
+    "frames": 3,
+    "ax": 8,
+    "ay": 8
+  },
+  "bomb_small": {
+    "w": 32,
+    "h": 32,
+    "frames": 5,
+    "ax": 16,
+    "ay": 16
+  },
+  "flame_center": {
+    "w": 16,
+    "h": 16,
+    "frames": 14,
+    "ax": 8,
+    "ay": 8
+  },
+  "flame_up": {
+    "w": 16,
+    "h": 16,
+    "frames": 14,
+    "ax": 8,
+    "ay": 8
+  },
+  "flame_v": {
+    "w": 16,
+    "h": 16,
+    "frames": 14,
+    "ax": 8,
+    "ay": 8
+  },
+  "flame_down": {
+    "w": 16,
+    "h": 16,
+    "frames": 14,
+    "ax": 8,
+    "ay": 8
+  },
+  "flame_left": {
+    "w": 16,
+    "h": 16,
+    "frames": 14,
+    "ax": 8,
+    "ay": 8
+  },
+  "flame_h": {
+    "w": 16,
+    "h": 16,
+    "frames": 14,
+    "ax": 8,
+    "ay": 8
+  },
+  "flame_right": {
+    "w": 16,
+    "h": 16,
+    "frames": 14,
+    "ax": 8,
+    "ay": 8
+  },
+  "brick_smoke": {
+    "w": 32,
+    "h": 32,
+    "frames": 20,
+    "ax": 16,
+    "ay": 16
+  },
+  "puff": {
+    "w": 24,
+    "h": 24,
+    "frames": 13,
+    "ax": 12,
+    "ay": 12
+  },
+  "respawn": {
+    "w": 64,
+    "h": 64,
+    "frames": 15,
+    "ax": 32,
+    "ay": 32
+  },
+  "sparkle": {
+    "w": 16,
+    "h": 16,
+    "frames": 9,
+    "ax": 8,
+    "ay": 8
+  },
+  "bonus_bomb": {
+    "w": 16,
+    "h": 16,
+    "frames": 1,
+    "ax": 8,
+    "ay": 8
+  },
+  "bonus_fire": {
+    "w": 16,
+    "h": 16,
+    "frames": 3,
+    "ax": 8,
+    "ay": 8
+  },
+  "bonus_speed": {
+    "w": 16,
+    "h": 16,
+    "frames": 4,
+    "ax": 8,
+    "ay": 8
+  },
+  "bonus_skull": {
+    "w": 16,
+    "h": 16,
+    "frames": 1,
+    "ax": 8,
+    "ay": 8
+  },
+  "bonus_random": {
+    "w": 16,
+    "h": 24,
+    "frames": 16,
+    "ax": 8,
+    "ay": 12
+  },
+  "bonus_life": {
+    "w": 16,
+    "h": 16,
+    "frames": 4,
+    "ax": 8,
+    "ay": 8
+  },
+  "alien": {
+    "w": 24,
+    "h": 24,
+    "frames": 32,
+    "ax": 12,
+    "ay": 12
+  },
+  "alien_big": {
+    "w": 32,
+    "h": 36,
+    "frames": 32,
+    "ax": 16,
+    "ay": 18
+  },
+  "worm": {
+    "w": 16,
+    "h": 16,
+    "frames": 32,
+    "ax": 8,
+    "ay": 8
+  },
+  "beetle": {
+    "w": 16,
+    "h": 18,
+    "frames": 16,
+    "ax": 8,
+    "ay": 9
+  },
+  "key": {
+    "w": 16,
+    "h": 16,
+    "frames": 6,
+    "ax": 8,
+    "ay": 8
+  },
+  "portraits": {
+    "w": 64,
+    "h": 80,
+    "frames": 4,
+    "ax": 32,
+    "ay": 40
+  },
+  "trophy": {
+    "w": 64,
+    "h": 80,
+    "frames": 4,
+    "ax": 32,
+    "ay": 40
+  },
+  "heads": {
+    "w": 16,
+    "h": 16,
+    "frames": 12,
+    "ax": 8,
+    "ay": 8
+  },
+  "worker": {
+    "w": 16,
+    "h": 24,
+    "frames": 32,
+    "ax": 8,
+    "ay": 12
+  },
+  "girl": {
+    "w": 16,
+    "h": 24,
+    "frames": 32,
+    "ax": 8,
+    "ay": 12
+  },
+  "fatman": {
+    "w": 16,
+    "h": 24,
+    "frames": 32,
+    "ax": 8,
+    "ay": 12
+  },
+  "skater": {
+    "w": 16,
+    "h": 24,
+    "frames": 32,
+    "ax": 8,
+    "ay": 12
+  },
+  "death": {
+    "w": 16,
+    "h": 24,
+    "frames": 11,
+    "ax": 8,
+    "ay": 12
+  },
+  "door_h": {
+    "w": 24,
+    "h": 24,
+    "frames": 3,
+    "ax": 12,
+    "ay": 12
+  },
+  "door_v": {
+    "w": 24,
+    "h": 24,
+    "frames": 3,
+    "ax": 12,
+    "ay": 12
+  },
+  "tele_a": {
+    "w": 16,
+    "h": 32,
+    "frames": 8,
+    "ax": 8,
+    "ay": 16
+  },
+  "tele_flag": {
+    "w": 16,
+    "h": 16,
+    "frames": 16,
+    "ax": 8,
+    "ay": 8
+  },
+  "tele_b": {
+    "w": 16,
+    "h": 32,
+    "frames": 8,
+    "ax": 8,
+    "ay": 16
+  },
+  "spinner": {
+    "w": 16,
+    "h": 28,
+    "frames": 16,
+    "ax": 8,
+    "ay": 14
+  },
+  "bomb_cross": {
+    "w": 16,
+    "h": 16,
+    "frames": 3,
+    "ax": 8,
+    "ay": 8
+  },
+  "bomb_dynamite": {
+    "w": 16,
+    "h": 16,
+    "frames": 3,
+    "ax": 8,
+    "ay": 8
+  },
+  "bomb_kick": {
+    "w": 16,
+    "h": 16,
+    "frames": 2,
+    "ax": 8,
+    "ay": 8
+  },
+  "fireball": {
+    "w": 16,
+    "h": 16,
+    "frames": 3,
+    "ax": 8,
+    "ay": 8
+  },
+  "menu_bomb": {
+    "w": 40,
+    "h": 40,
+    "frames": 2,
+    "ax": 20,
+    "ay": 20
+  },
+  "menu_spark": {
+    "w": 32,
+    "h": 32,
+    "frames": 8,
+    "ax": 16,
+    "ay": 16
+  },
+  "menu_check": {
+    "w": 16,
+    "h": 16,
+    "frames": 8,
+    "ax": 8,
+    "ay": 8
+  },
+  "art_worker": {
+    "w": 40,
+    "h": 80,
+    "frames": 1,
+    "ax": 20,
+    "ay": 40
+  },
+  "art_girl": {
+    "w": 40,
+    "h": 64,
+    "frames": 1,
+    "ax": 20,
+    "ay": 32
+  },
+  "art_fatman": {
+    "w": 48,
+    "h": 64,
+    "frames": 1,
+    "ax": 24,
+    "ay": 32
+  },
+  "art_skater": {
+    "w": 40,
+    "h": 80,
+    "frames": 1,
+    "ax": 20,
+    "ay": 40
+  },
+  "menu_glow": {
+    "w": 128,
+    "h": 128,
+    "frames": 1,
+    "ax": 64,
+    "ay": 64
+  },
+  "base_a": {
+    "w": 16,
+    "h": 32,
+    "frames": 8,
+    "ax": 8,
+    "ay": 16
+  },
+  "flag": {
+    "w": 16,
+    "h": 16,
+    "frames": 16,
+    "ax": 8,
+    "ay": 8
+  },
+  "base_b": {
+    "w": 16,
+    "h": 32,
+    "frames": 8,
+    "ax": 8,
+    "ay": 16
+  },
+  "original_1": {
+    "w": 16,
+    "h": 24,
+    "frames": 32,
+    "ax": 8,
+    "ay": 12
+  },
+  "original_6": {
+    "w": 16,
+    "h": 24,
+    "frames": 8,
+    "ax": 8,
+    "ay": 12
+  },
+  "original_7": {
+    "w": 16,
+    "h": 24,
+    "frames": 8,
+    "ax": 8,
+    "ay": 12
+  },
+  "original_8": {
+    "w": 16,
+    "h": 24,
+    "frames": 8,
+    "ax": 8,
+    "ay": 12
+  },
+  "original_9": {
+    "w": 16,
+    "h": 24,
+    "frames": 8,
+    "ax": 8,
+    "ay": 12
+  },
+  "original_10": {
+    "w": 16,
+    "h": 24,
+    "frames": 16,
+    "ax": 8,
+    "ay": 12
+  },
+  "original_12": {
+    "w": 16,
+    "h": 24,
+    "frames": 8,
+    "ax": 8,
+    "ay": 12
+  },
+  "original_13": {
+    "w": 16,
+    "h": 24,
+    "frames": 8,
+    "ax": 8,
+    "ay": 12
+  },
+  "original_14": {
+    "w": 16,
+    "h": 24,
+    "frames": 8,
+    "ax": 8,
+    "ay": 12
+  },
+  "original_15": {
+    "w": 16,
+    "h": 24,
+    "frames": 8,
+    "ax": 8,
+    "ay": 12
+  },
+  "original_16": {
+    "w": 32,
+    "h": 24,
+    "frames": 16,
+    "ax": 16,
+    "ay": 12
+  },
+  "original_18": {
+    "w": 16,
+    "h": 24,
+    "frames": 32,
+    "ax": 8,
+    "ay": 12
+  },
+  "shockwave": {
+    "w": 32,
+    "h": 32,
+    "frames": 5,
+    "ax": 16,
+    "ay": 16
+  },
+  "station_neutral": {
+    "w": 16,
+    "h": 28,
+    "frames": 16,
+    "ax": 8,
+    "ay": 14
+  },
+  "ctf_reappear": {
+    "w": 16,
+    "h": 16,
+    "frames": 9,
+    "ax": 8,
+    "ay": 8
+  },
+  "hud_cup": {
+    "w": 8,
+    "h": 8,
+    "frames": 7,
+    "ax": 4,
+    "ay": 4
+  },
+  "hud_team_panel": {
+    "w": 40,
+    "h": 8,
+    "frames": 1,
+    "ax": 20,
+    "ay": 4
+  },
+  "hud_timer": {
+    "w": 40,
+    "h": 12,
+    "frames": 1,
+    "ax": 20,
+    "ay": 6
+  },
+  "bonus_fire_normal": {
+    "w": 16,
+    "h": 16,
+    "frames": 3,
+    "ax": 8,
+    "ay": 8
+  }
+}

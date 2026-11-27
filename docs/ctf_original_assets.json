@@ -1,0 +1,46 @@
+{
+  "ctf_reappear": {
+    "raw_atlas_index": 3,
+    "sha256": "8172f538bdfefb5ecff063064d856b965c2ad3d805254949175797d2f4fc28f9",
+    "dimensions": {
+      "w": 16,
+      "h": 16,
+      "frames": 9,
+      "ax": 8,
+      "ay": 8
+    }
+  },
+  "hud_cup": {
+    "raw_atlas_index": 55,
+    "sha256": "3e82db671152127bfe1f531a8502fd5958210f4a24dae3af02dde8d6875155c9",
+    "dimensions": {
+      "w": 8,
+      "h": 8,
+      "frames": 7,
+      "ax": 4,
+      "ay": 4
+    }
+  },
+  "hud_team_panel": {
+    "raw_atlas_index": 56,
+    "sha256": "ed909d89504190c3f6c2ea900004e39cd664d322a70cb0f0ced7d6c5620c4f04",
+    "dimensions": {
+      "w": 40,
+      "h": 8,
+      "frames": 1,
+      "ax": 20,
+      "ay": 4
+    }
+  },
+  "hud_timer": {
+    "raw_atlas_index": 64,
+    "sha256": "fa1ee981f13021f98b9c32493a1245ca4417aa7aeab9c3f8edba8e3724e45e6c",
+    "dimensions": {
+      "w": 40,
+      "h": 12,
+      "frames": 1,
+      "ax": 20,
+      "ay": 6
+    }
+  }
+}

@@ -1,0 +1,1 @@
+PASS: six original cubic paths, 68 segments, sampling, continuity, screen offsets, 1001 samples

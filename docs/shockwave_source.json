@@ -1,0 +1,50 @@
+{
+  "source": "explode.nps.and.dat + explode.nps.anh.dat, sprite 34 (also first five frames of sprite 4)",
+  "offset": 343360,
+  "header_hex": "0004050000000000020010001000202000000000",
+  "frames": 5,
+  "width": 32,
+  "height": 32,
+  "anchor": [
+    16,
+    16
+  ],
+  "sha256": "60721e3850fb316ca7e9b31322ea9da78ef38ee3dd05d16dc24a24fca58ecade",
+  "original_indices": [
+    0,
+    128,
+    129,
+    130,
+    131,
+    132,
+    133,
+    134,
+    135,
+    136,
+    137
+  ],
+  "porting_choices": {
+    "alpha_by_index_128_to_137": [
+      24,
+      42,
+      60,
+      78,
+      97,
+      120,
+      145,
+      170,
+      205,
+      238
+    ],
+    "rgb": [
+      255,
+      244,
+      215
+    ],
+    "last_frame_alpha_multiplier": 0.62,
+    "fps": 16,
+    "trigger": "each bomb detonation",
+    "blend": "source over"
+  },
+  "uncertainty": "Original association with detonation and blend semantics not established; ARM 0x1002fa24 ff confirms separate explosion-side effect calls but not exact linkage of sprite 34."
+}

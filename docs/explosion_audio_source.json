@@ -1,0 +1,24 @@
+[
+  {
+    "name": "bomb_explode1.wav",
+    "pak_index": 7,
+    "source_sha256": "3d5d4a179e496a2efcfaf7159ba9f8e061d3dce7739c906bac0b4817742504d1",
+    "output_sha256": "ad7f346d6cb9c817831a8b12ee9818a9afdb515d54db0041ca31d00d7e20b199",
+    "frames": 8615,
+    "sample_rate": 16000,
+    "source_bits": 8,
+    "output_bits": 16,
+    "duration": 0.5384375
+  },
+  {
+    "name": "bomb_explode2.wav",
+    "pak_index": 8,
+    "source_sha256": "00063a84effc393d10c7f84b0fb996c4628f5d2dfca85b9bdc13ce6867065546",
+    "output_sha256": "b830258c87a959fa3549c692ec911ed027f650c06a6e58eec41c8ae74935e311",
+    "frames": 18682,
+    "sample_rate": 16000,
+    "source_bits": 8,
+    "output_bits": 16,
+    "duration": 1.167625
+  }
+]

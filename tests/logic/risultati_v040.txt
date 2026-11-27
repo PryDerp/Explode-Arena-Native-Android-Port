@@ -1,0 +1,244 @@
+app/src/main/java/it/pryder/explodearena/Game.kt:1354:42: warning: no cast needed
+        val drawables = (aliens.map { it as Walker } + fighters.filter { !it.out }).sortedBy { it.y }
+                                         ^
+tests/logic/Graphics.kt:18:20: warning: parameter 'b' is never used
+    fun drawBitmap(b:Bitmap,x:Float,y:Float,p:Paint) {}
+                   ^
+tests/logic/Graphics.kt:18:29: warning: parameter 'x' is never used
+    fun drawBitmap(b:Bitmap,x:Float,y:Float,p:Paint) {}
+                            ^
+tests/logic/Graphics.kt:18:37: warning: parameter 'y' is never used
+    fun drawBitmap(b:Bitmap,x:Float,y:Float,p:Paint) {}
+                                    ^
+tests/logic/Graphics.kt:18:45: warning: parameter 'p' is never used
+    fun drawBitmap(b:Bitmap,x:Float,y:Float,p:Paint) {}
+                                            ^
+tests/logic/Stubs.kt:3:71: warning: parameter 'f' is never used
+class Anim(val frames:Int=32, val name:String="") { fun draw(c:Canvas,f:Int,x:Float,y:Float,p:Paint) { c.spriteCalls.add(name to p.xfermode?.mode) } }
+                                                                      ^
+tests/logic/Stubs.kt:3:77: warning: parameter 'x' is never used
+class Anim(val frames:Int=32, val name:String="") { fun draw(c:Canvas,f:Int,x:Float,y:Float,p:Paint) { c.spriteCalls.add(name to p.xfermode?.mode) } }
+                                                                            ^
+tests/logic/Stubs.kt:3:85: warning: parameter 'y' is never used
+class Anim(val frames:Int=32, val name:String="") { fun draw(c:Canvas,f:Int,x:Float,y:Float,p:Paint) { c.spriteCalls.add(name to p.xfermode?.mode) } }
+                                                                                    ^
+tests/logic/Stubs.kt:9:16: warning: parameter 't' is never used
+ fun prerender(t:Any)=Bitmap()
+               ^
+tests/logic/Stubs.kt:11:16: warning: parameter 'c' is never used
+ fun drawBrick(c:Canvas,t:Any,x:Int,y:Int,p:Paint){drawnBricks += x to y}
+               ^
+tests/logic/Stubs.kt:11:25: warning: parameter 't' is never used
+ fun drawBrick(c:Canvas,t:Any,x:Int,y:Int,p:Paint){drawnBricks += x to y}
+                        ^
+tests/logic/Stubs.kt:11:43: warning: parameter 'p' is never used
+ fun drawBrick(c:Canvas,t:Any,x:Int,y:Int,p:Paint){drawnBricks += x to y}
+                                          ^
+tests/logic/Stubs.kt:16:12: warning: parameter 'i' is never used
+ fun level(i:Int)=fixture
+           ^
+tests/logic/Stubs.kt:18:17: warning: parameter 'n' is never used
+ fun tintedAnim(n:String,c:Int)=Anim()
+                ^
+tests/logic/Stubs.kt:18:26: warning: parameter 'c' is never used
+ fun tintedAnim(n:String,c:Int)=Anim()
+                         ^
+tests/logic/Stubs.kt:19:12: warning: parameter 'c' is never used
+ fun death(c:Int)=Anim()
+           ^
+tests/logic/Stubs.kt:20:16: warning: parameter 'n' is never used
+ fun character(n:String,c:Int)=Anim()
+               ^
+tests/logic/Stubs.kt:20:25: warning: parameter 'c' is never used
+ fun character(n:String,c:Int)=Anim()
+                        ^
+tests/logic/Tests.kt:84:8: warning: name shadowed: r
+   for(r in 0 until Original.playableBonusWeight(adventure)) weights[Original.playableBonusRecord(r,adventure)]++
+       ^
+tests/logic/Tests.kt:93:8: warning: name shadowed: g
+   val g=Game(Assets(Level(listOf(obj(63,1,7),obj(63,4,4)))),Mode.BATTLE,0,"worker",0,MatchOptions(cpus=1,difficulty=2),kotlin.random.Random(9))
+       ^
+tests/logic/Tests.kt:119:33: warning: name shadowed: d
+   val clips = (0..3).flatMap { d -> listOf(OriginalCharacterMotion.movement(ch,d,false),OriginalCharacterMotion.movement(ch,d,true)) } + OriginalCharacterMotion.death(ch)
+                                ^
+tests/logic/Tests.kt:243:48: warning: name shadowed: x
+ for(y in 0 until unavailable.level.gridH) for(x in 0 until unavailable.level.gridW) unavailable.level.setCell(x,y,Level.WALL)
+                                               ^
+tests/logic/Tests.kt:297:8: warning: name shadowed: g
+   val g=Game(Assets(Level(listOf(obj(63,2,2),obj(63,6,6)),bonusChance=59)),Mode.BATTLE,0,"worker",0,
+       ^
+tests/logic/Tests.kt:325:11: warning: name shadowed: x
+     val (x,y)=cell; loot.level.setCell(x,y,Level.BRICK)
+          ^
+tests/logic/Tests.kt:438:8: warning: name shadowed: g
+   val g=Game(Assets(Level(listOf(obj(63,2,2),obj(63,6,6),obj(63,2,6),obj(63,6,2),obj(64,2,1,id=0),obj(64,6,7,id=1)))),Mode.BATTLE,0,"worker",0,MatchOptions(ctf=true,cpus=3,timeLimit=time,winsNeeded=5),kotlin.random.Random(31))
+       ^
+tests/logic/Tests.kt:441:69: warning: name shadowed: enemy
+ val steal=ctfFixture(); val own=steal.bases.first{it.team==0}; val enemy=steal.bases.first{it.team==1}
+                                                                    ^
+tests/logic/Tests.kt:462:6: warning: name shadowed: timeout
+ val timeout=ctfFixture(1); elapsed(timeout,60); check(timeout.finished && timeout.roundWinner==-1 && !timeout.won)
+     ^
+tests/logic/Tests.kt:475:7: warning: name shadowed: d
+ for (d in 0..3) check((0..11).map { Original.ctfFlagFrame(it/32f,d) }.toSet() == (intArrayOf(12,8,4,0)[d]..intArrayOf(15,11,7,3)[d]).toSet())
+      ^
+tests/logic/Tests.kt:481:33: warning: name shadowed: bot
+ val aiChoice=ctfFixture(); val bot=aiChoice.fighters[1]; val flag0=aiChoice.bases.first{it.team==0}; val flag1=aiChoice.bases.first{it.team==1}
+                                ^
+tests/logic/Tests.kt:502:31: warning: name shadowed: ai
+ val aiFlag=ctfFixture(); val ai=aiFlag.fighters[1]; moveTo(aiFlag.human,1,7); moveTo(aiFlag.fighters[2],1,6); ai.thinkT=0f; elapsed(aiFlag,400)
+                              ^
+tests/logic/Tests.kt:517:30: warning: name shadowed: blocked
+ val flags=IntArray(49); val blocked=BooleanArray(49)
+                             ^
+tests/logic/Tests.kt:518:24: warning: name shadowed: goal
+ val source=3*7+1; val goal=3*7+5
+                       ^
+tests/logic/Tests.kt:544:6: warning: name shadowed: d
+ for(d in 0..3) stalled.level.setCell(stuck.cx+DX[d],stuck.cy+DY[d],Level.WALL)
+     ^
+tests/logic/Tests.kt:583:7: warning: name shadowed: x
+ for (x in 1..5) ef[3*7+x]=if(x==1||x==5)0 else OriginalAi.PREDICTED
+      ^
+PASS closed door blocks explosion
+PASS open door allows explosion
+PASS round verdict freezes gameplay and finishes
+PASS team colours consistent
+PASS dead fighter cannot place bomb
+PASS adventure starts with 5 lives
+PASS speed bonus is assigned, not stacked
+PASS bonus score added
+PASS L-I-F-E adds one life and resets letters
+PASS life cap 5
+PASS duplicate letter does not complete
+PASS fuse = 45 ticks at 32 Hz
+PASS speeds 2 and 2.5 px per tick
+PASS bonus chance = level x setting / 65536
+PASS bonus record weights
+PASS all sixteen bonus records mapped
+PASS alien speed 307/256 px per tick
+PASS destructible tile blocks human movement in all 4 directions
+PASS moving and reversing walker reserves both cells
+PASS 24px sprite feet stay within the standing cell
+PASS regrowth cannot enter an occupied movement destination
+PASS mode-specific themes rotate and menu never plays in game
+PASS every successful drop selects a playable bonus with original relative weights
+PASS superfire increases range by 20
+PASS successful brick drop creates exactly one bonus
+PASS CPU uses a third simultaneous bomb when safe
+PASS CPU refuses extra bomb when existing fuse is too short
+PASS spectator chooses a live opponent and switches only on death
+PASS CTF camera prefers enemies and returns on respawn
+PASS adventure camera remains on human
+PASS 45 character animation clips stay inside original atlas bounds
+PASS direction-state mapping and distinct walk atlases
+PASS original frame waits, loop and unique death sheets
+PASS visual phase resets on direction and motion change
+PASS shockwave at bomb center, no diagonal damage
+PASS v038 additive shockwave without synthetic rim
+PASS shockwave expires independently of flame duration
+PASS independent shockwaves for chain detonations
+PASS all 64 seeded detonations use original sample slot 4
+PASS chain detonations use same original sample exactly once per bomb
+PASS positional gain follows ARM quantization and symmetry
+PASS original distance cutoff including diagonal axis sum
+PASS chain explosions use independent spatial volumes
+PASS distant silent bomb still detonates and applies gameplay
+PASS enemy bomb placement and bonus pickup are audible with distance gain
+PASS spectator listens from the viewed fighter
+PASS deathmatch opponent kill scores +1/-1 and respawns without ending match
+PASS repeated deaths below zero and no duplicate penalty during death animation
+PASS suicide penalized once, spectator camera returns after respawn
+PASS respawn avoids blocked starting cell without deleting bricks
+PASS respawn waits if no safe cell exists
+PASS collecting bonuses does not count as deathmatch frags
+PASS score threshold ends match and freezes respawns
+PASS timeout awards highest net score even to a dead fighter
+PASS tied scores end in draw at timeout
+PASS chain kill credited to owner of lethal bomb
+PASS highest negative score can win at timeout
+PASS mutual kills count for both, all-dead arena does not end match
+PASS adventure still loses a life and respawns using its own life counter
+PASS CTF respawn and capture-based victory unaffected
+PASS original regrowth settings and timing constants
+PASS blink warning lasts 90 ticks and alternates every 8 ticks
+PASS actual destruction schedules random regrowth for all three settings
+PASS actual rendering blinks even when occupied; collision waits until free
+PASS regrowth waits for active flame and then returns
+PASS 4000 actual brick destructions give fresh drops at all four coordinates: 55, 55, 50, 43
+PASS neutral stations yield no points
+PASS walking over station captures it and earns points after leaving
+PASS multiple owned stations generate points on shared pulse
+PASS enemy capture changes owner without resetting shared clock
+PASS contested station is stable until sole occupant remains
+PASS domination respawns with ownership and points retained
+PASS reaching domination target freezes scoring and awards victory
+PASS optional time limit chooses highest domination score
+PASS simultaneous score limit tie is deterministic
+PASS bot actively seeks and captures station
+PASS station cannot be obstructed by regrowth
+PASS kills and adventure bonus score do not affect domination
+PASS original domination constants
+PASS capture just before global pulse earns point without new delay
+PASS original 1000 point goal
+PASS pause freezes bombs, match clock, CPU, stations, regrowth and clears controls
+PASS resume continues same match and original scoring phase
+PASS paused spectator camera remains fixed
+PASS LMS independent mode and one starting life
+PASS dead human stays eliminated and spectator continues until round end
+PASS CPU wins as only surviving player
+PASS human wins and eliminated CPU cannot respawn
+PASS simultaneous elimination results in draw
+PASS timeout with multiple survivors is draw
+PASS round trophies persist, count once, skip draws and reset on rematch
+PASS domination shared colors and cumulative team score goal
+PASS CTF enemy flag picked up without scoring and disappears from ground
+PASS CTF flag cannot be duplicated by teammate
+PASS CTF carrier drops flag at death cell rather than starting position
+PASS CTF teammate recovers dropped enemy flag and one delivery wins round despite five cups target
+PASS CTF returning to old flag position while own flag is carried does not score
+PASS CTF can deliver to own flag at its new dropped position
+PASS CTF no capture at timeout yields no cup
+PASS CTF waits for original spawn if occupied
+PASS CTF protection clock starts at death; separate reappearance phase
+PASS CTF flag directional scripts and ground animation
+PASS CTF capture waits 90 logical ticks at port 32 Hz
+PASS CTF per-character death clip lengths
+PASS CTF original target selected by carried flag, not by own flag theft
+PASS CTF original enemy proximity includes diagonals and excludes allies
+PASS CTF nearby diagonal enemy triggers bomb before objective movement
+PASS CTF local bonus scan uses original 7x7 row order and skips hidden bonuses
+PASS CTF bot retrieves flag and returns it for a round victory
+PASS ARM PRNG reference words
+PASS original primary and alternative cost tables
+PASS original stall thresholds and reset probabilities
+PASS weighted routes and relaxed predicted-danger mask never allows active flames
+PASS alternative planning cost can route via destructible cell without changing collision grid
+PASS CTF bot plans through brick, places bomb and does not walk through it
+PASS live AI controller accumulates failed decisions and resets at 155
+PASS visual flame tail cannot kill
+PASS active flame still inflicts damage
+PASS flame damage boundary at ten original ticks
+PASS spectator waits for both human and followed opponent death clips
+PASS domination station objects excluded in every other mode
+PASS normal actor mask, bomb bit and player slot bias
+PASS weighted escape avoids bomb cells and honors player bias and deadline
+PASS death callback consumes original PRNG byte and applies difficulty reset
+PASS remote bomb waits indefinitely for manual command
+PASS manual detonation affects only owner's bombs
+PASS remote bombs triggered on owner death
+PASS kick slides bomb until wall
+PASS temporary speed effects replace one another and expire
+PASS reversed horizontal input
+PASS reversed vertical input
+PASS automatic bomb placement obeys capacity
+PASS penetrating blast destroys multiple bricks and stops at solid wall
+PASS ghost traverses bricks but not walls and can leave after expiration
+PASS initial blast is center plus one cell in each direction
+PASS ordinary flame extends blast by one cell
+PASS initial blast permits escape down a short straight corridor
+PASS CPU starts with original radius
+PASS original red flame adds twenty range units and 500 score
+PASS CPU safely triggers remote bombs
+PASS remote bomb still participates in chain reactions
+PASS escape planner considers untimed remote bomb blast area

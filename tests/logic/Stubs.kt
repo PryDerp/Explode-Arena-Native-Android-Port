@@ -1,0 +1,24 @@
+package it.pryder.explodearena
+import android.graphics.*
+class Anim(val frames:Int=32, val name:String="") { fun draw(c:Canvas,f:Int,x:Float,y:Float,p:Paint) { c.spriteCalls.add(name to p.xfermode?.mode) } }
+class Obj(val kind:Int,val x:Int,val y:Int,val key:Int=0,val exit:Boolean=false,val id:Int=0) { val cx get()=x/16; val cy get()=y/16 }
+class Level(val objects:List<Obj>, val gridW:Int=9,val gridH:Int=9, val bonusChance:Int=59) {
+ val grid=IntArray(gridW*gridH){if(it%gridW==0 || it%gridW==gridW-1 || it/gridW==0 || it/gridW==gridH-1) WALL else FREE}
+ fun cell(x:Int,y:Int)=if(x in 0 until gridW && y in 0 until gridH) grid[y*gridW+x] else WALL
+ fun setCell(x:Int,y:Int,v:Int){if(x in 0 until gridW && y in 0 until gridH)grid[y*gridW+x]=v}
+ fun prerender(t:Any)=Bitmap()
+ val drawnBricks = mutableListOf<Pair<Int,Int>>()
+ fun drawBrick(c:Canvas,t:Any,x:Int,y:Int,p:Paint){drawnBricks += x to y}
+ companion object { const val CELL=16; const val FREE=0; const val WALL=1; const val BRICK=2 }
+}
+class Assets(val fixture:Level) {
+ val tiles=Any(); val playerPalettes=List(9){IntArray(16)}
+ fun level(i:Int)=fixture
+ fun anim(n:String)=Anim(if(n=="shockwave") 5 else 32,n)
+ fun tintedAnim(n:String,c:Int)=Anim()
+ fun death(c:Int)=Anim()
+ fun character(n:String,c:Int)=Anim()
+ val playedSounds = mutableListOf<String>()
+ val playedVolumes = mutableListOf<Pair<String,Float>>()
+ fun play(n:String,volume:Float=1f){playedSounds += n; playedVolumes += n to volume}
+}

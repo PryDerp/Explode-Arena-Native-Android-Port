@@ -1,0 +1,587 @@
+{
+  "source": "menu level records, raw byte fields at +80/+82/+84/+88; script format matches ARM 0x10005e24 and 0x10026008; object association not all verified",
+  "scripts": [
+    {
+      "menu": 3,
+      "object": 4,
+      "anchor": [
+        39,
+        140
+      ],
+      "animation_id": 0,
+      "flags": 768,
+      "commands": [
+        [
+          4,
+          0,
+          0,
+          135
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "menu": 3,
+      "object": 5,
+      "anchor": [
+        73,
+        110
+      ],
+      "animation_id": 0,
+      "flags": 768,
+      "commands": [
+        [
+          4,
+          0,
+          0,
+          135
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "menu": 3,
+      "object": 6,
+      "anchor": [
+        117,
+        110
+      ],
+      "animation_id": 0,
+      "flags": 0,
+      "commands": [
+        [
+          4,
+          0,
+          0,
+          135
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "menu": 3,
+      "object": 7,
+      "anchor": [
+        142,
+        132
+      ],
+      "animation_id": 0,
+      "flags": 0,
+      "commands": [
+        [
+          4,
+          0,
+          0,
+          135
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "menu": 3,
+      "object": 8,
+      "anchor": [
+        42,
+        21
+      ],
+      "animation_id": 0,
+      "flags": 1536,
+      "commands": [
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "menu": 3,
+      "object": 9,
+      "anchor": [
+        24,
+        20
+      ],
+      "animation_id": 1,
+      "flags": 2048,
+      "commands": [
+        [
+          1,
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "menu": 3,
+      "object": 10,
+      "anchor": [
+        42,
+        10
+      ],
+      "animation_id": 2,
+      "flags": 2048,
+      "commands": [
+        [
+          4,
+          0,
+          0,
+          135
+        ],
+        [
+          7,
+          0,
+          1,
+          1
+        ]
+      ]
+    },
+    {
+      "menu": 3,
+      "object": 12,
+      "anchor": [
+        42,
+        115
+      ],
+      "animation_id": 3,
+      "flags": 2048,
+      "commands": [
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "menu": 3,
+      "object": 13,
+      "anchor": [
+        79,
+        100
+      ],
+      "animation_id": 4,
+      "flags": 0,
+      "commands": [
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "menu": 3,
+      "object": 14,
+      "anchor": [
+        114,
+        100
+      ],
+      "animation_id": 5,
+      "flags": 0,
+      "commands": [
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "menu": 3,
+      "object": 15,
+      "anchor": [
+        143,
+        110
+      ],
+      "animation_id": 6,
+      "flags": 0,
+      "commands": [
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "menu": 3,
+      "object": 16,
+      "anchor": [
+        40,
+        160
+      ],
+      "animation_id": 7,
+      "flags": 0,
+      "commands": [
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "menu": 3,
+      "object": 17,
+      "anchor": [
+        51,
+        160
+      ],
+      "animation_id": 7,
+      "flags": 0,
+      "commands": [
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "menu": 3,
+      "object": 18,
+      "anchor": [
+        62,
+        160
+      ],
+      "animation_id": 7,
+      "flags": 0,
+      "commands": [
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "menu": 3,
+      "object": 19,
+      "anchor": [
+        73,
+        160
+      ],
+      "animation_id": 7,
+      "flags": 0,
+      "commands": [
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "menu": 3,
+      "object": 20,
+      "anchor": [
+        84,
+        160
+      ],
+      "animation_id": 7,
+      "flags": 0,
+      "commands": [
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "menu": 3,
+      "object": 21,
+      "anchor": [
+        95,
+        160
+      ],
+      "animation_id": 7,
+      "flags": 0,
+      "commands": [
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "menu": 3,
+      "object": 22,
+      "anchor": [
+        106,
+        160
+      ],
+      "animation_id": 7,
+      "flags": 0,
+      "commands": [
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "menu": 3,
+      "object": 23,
+      "anchor": [
+        117,
+        160
+      ],
+      "animation_id": 7,
+      "flags": 0,
+      "commands": [
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "menu": 3,
+      "object": 24,
+      "anchor": [
+        128,
+        160
+      ],
+      "animation_id": 7,
+      "flags": 0,
+      "commands": [
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "menu": 3,
+      "object": 25,
+      "anchor": [
+        139,
+        160
+      ],
+      "animation_id": 7,
+      "flags": 0,
+      "commands": [
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "menu": 3,
+      "object": 26,
+      "anchor": [
+        20,
+        22
+      ],
+      "animation_id": 0,
+      "flags": 0,
+      "commands": [
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "menu": 3,
+      "object": 27,
+      "anchor": [
+        67,
+        33
+      ],
+      "animation_id": 2,
+      "flags": 32,
+      "commands": [
+        [
+          4,
+          0,
+          0,
+          135
+        ],
+        [
+          7,
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "menu": 3,
+      "object": 28,
+      "anchor": [
+        56,
+        12
+      ],
+      "animation_id": 2,
+      "flags": 32,
+      "commands": [
+        [
+          4,
+          0,
+          0,
+          135
+        ],
+        [
+          7,
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "menu": 4,
+      "object": 0,
+      "anchor": [
+        15,
+        24
+      ],
+      "animation_id": 0,
+      "flags": 769,
+      "commands": [
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "menu": 4,
+      "object": 5,
+      "anchor": [
+        22,
+        20
+      ],
+      "animation_id": 1,
+      "flags": 768,
+      "commands": [
+        [
+          1,
+          0,
+          1,
+          1
+        ]
+      ]
+    },
+    {
+      "menu": 4,
+      "object": 6,
+      "anchor": [
+        39,
+        10
+      ],
+      "animation_id": 2,
+      "flags": 1,
+      "commands": [
+        [
+          7,
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "menu": 4,
+      "object": 7,
+      "anchor": [
+        45,
+        33
+      ],
+      "animation_id": 2,
+      "flags": 1025,
+      "commands": [
+        [
+          7,
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "menu": 4,
+      "object": 8,
+      "anchor": [
+        65,
+        11
+      ],
+      "animation_id": 2,
+      "flags": 1025,
+      "commands": [
+        [
+          7,
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "menu": 4,
+      "object": 9,
+      "anchor": [
+        160,
+        192
+      ],
+      "animation_id": 0,
+      "flags": 273,
+      "commands": [
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ]
+    }
+  ]
+}

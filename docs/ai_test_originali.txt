@@ -1,0 +1,28 @@
+Sym seed1 #1 00007ea6
+Sym seed1 #2 26ccb0e7
+Sym seed1 #3 e30de494
+Sym seed1 #4 e88f9b3d
+Sym seed1 #5 c671df32
+Sym PASS 5000 PRNG, 65536 costs, 256 alternative costs
+CE seed1 #1 00007ea6
+CE seed1 #2 26ccb0e7
+CE seed1 #3 e30de494
+CE seed1 #4 e88f9b3d
+CE seed1 #5 c671df32
+CE PASS 5000 PRNG, 65536 costs, 256 alternative costs
+Sym stall 90 mask verified
+Sym stall 91 mask verified
+CE stall 90 mask verified
+CE stall 91 mask verified
+path scenario 0 dir -1 ret 1 len 5: (1,3) (2,3) (3,3) (4,3) (5,3)
+path scenario 1 dir -1 ret 1 len 5: (1,3) (2,3) (3,3) (4,3) (5,3)
+path scenario 2 dir -1 ret 1 len 7: (1,3) (2,3) (2,2) (3,2) (4,2) (5,2) (5,3)
+path scenario 3 dir -1 ret 1 len 7: (1,3) (2,3) (2,2) (3,2) (4,2) (5,2) (5,3)
+path scenario 0 dir 0 ret 1 len 5: (1,3) (2,3) (3,3) (4,3) (5,3)
+path scenario 0 dir 1 ret 1 len 5: (1,3) (2,3) (3,3) (4,3) (5,3)
+path scenario 0 dir 2 ret 1 len 5: (1,3) (2,3) (3,3) (4,3) (5,3)
+path scenario 0 dir 3 ret 1 len 5: (1,3) (2,3) (3,3) (4,3) (5,3)
+CE path scenario 0 ret 1 len 5: (1,3) (2,3) (3,3) (4,3) (5,3)
+CE path scenario 1 ret 1 len 5: (1,3) (2,3) (3,3) (4,3) (5,3)
+CE path scenario 2 ret 1 len 7: (1,3) (2,3) (2,2) (3,2) (4,2) (5,2) (5,3)
+CE path scenario 3 ret 1 len 7: (1,3) (2,3) (2,2) (3,2) (4,2) (5,2) (5,3)

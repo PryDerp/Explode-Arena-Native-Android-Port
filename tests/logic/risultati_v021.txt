@@ -1,0 +1,37 @@
+PASS closed door blocks explosion
+PASS open door allows explosion
+PASS round verdict freezes gameplay and finishes
+PASS team colours consistent
+PASS dead fighter cannot place bomb
+PASS adventure starts with 5 lives
+PASS speed bonus is assigned, not stacked
+PASS bonus score added
+PASS L-I-F-E adds one life and resets letters
+PASS life cap 5
+PASS duplicate letter does not complete
+PASS fuse = 45 ticks at 32 Hz
+PASS speeds 2 and 2.5 px per tick
+PASS bonus chance = level x setting / 65536
+PASS bonus record weights
+PASS only confirmed bonus effects spawn
+PASS alien speed 307/256 px per tick
+PASS destructible tile blocks human movement in all 4 directions
+PASS moving and reversing walker reserves both cells
+PASS 24px sprite feet stay within the standing cell
+PASS regrowth cannot enter an occupied movement destination
+PASS mode-specific themes rotate and menu never plays in game
+PASS every successful drop selects a playable bonus with original relative weights
+PASS superfire increases range by 20
+PASS successful brick drop creates exactly one bonus
+PASS CPU uses a third simultaneous bomb when safe
+PASS CPU refuses extra bomb when existing fuse is too short
+PASS spectator chooses a live opponent and switches only on death
+PASS CTF camera prefers enemies and returns on respawn
+PASS adventure camera remains on human
+PASS 45 character animation clips stay inside original atlas bounds
+PASS direction-state mapping and distinct walk atlases
+PASS original frame waits, loop and unique death sheets
+PASS visual phase resets on direction and motion change
+PASS shockwave at bomb center, no diagonal damage
+PASS shockwave expires independently of flame duration
+PASS independent shockwaves for chain detonations

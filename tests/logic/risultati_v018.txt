@@ -1,0 +1,111 @@
+app/src/main/java/it/pryder/explodearena/Game.kt:911:42: warning: no cast needed
+        val drawables = (aliens.map { it as Walker } + fighters.filter { !it.out }).sortedBy { it.y }
+                                         ^
+tests/logic/Graphics.kt:4:31: warning: parameter 'b' is never used
+class Canvas { fun drawBitmap(b:Bitmap,x:Float,y:Float,p:Paint) {} }
+                              ^
+tests/logic/Graphics.kt:4:40: warning: parameter 'x' is never used
+class Canvas { fun drawBitmap(b:Bitmap,x:Float,y:Float,p:Paint) {} }
+                                       ^
+tests/logic/Graphics.kt:4:48: warning: parameter 'y' is never used
+class Canvas { fun drawBitmap(b:Bitmap,x:Float,y:Float,p:Paint) {} }
+                                               ^
+tests/logic/Graphics.kt:4:56: warning: parameter 'p' is never used
+class Canvas { fun drawBitmap(b:Bitmap,x:Float,y:Float,p:Paint) {} }
+                                                       ^
+tests/logic/Stubs.kt:3:42: warning: parameter 'c' is never used
+class Anim(val frames:Int=32) { fun draw(c:Canvas,f:Int,x:Float,y:Float,p:Paint) {} }
+                                         ^
+tests/logic/Stubs.kt:3:51: warning: parameter 'f' is never used
+class Anim(val frames:Int=32) { fun draw(c:Canvas,f:Int,x:Float,y:Float,p:Paint) {} }
+                                                  ^
+tests/logic/Stubs.kt:3:57: warning: parameter 'x' is never used
+class Anim(val frames:Int=32) { fun draw(c:Canvas,f:Int,x:Float,y:Float,p:Paint) {} }
+                                                        ^
+tests/logic/Stubs.kt:3:65: warning: parameter 'y' is never used
+class Anim(val frames:Int=32) { fun draw(c:Canvas,f:Int,x:Float,y:Float,p:Paint) {} }
+                                                                ^
+tests/logic/Stubs.kt:3:73: warning: parameter 'p' is never used
+class Anim(val frames:Int=32) { fun draw(c:Canvas,f:Int,x:Float,y:Float,p:Paint) {} }
+                                                                        ^
+tests/logic/Stubs.kt:9:16: warning: parameter 't' is never used
+ fun prerender(t:Any)=Bitmap()
+               ^
+tests/logic/Stubs.kt:10:16: warning: parameter 'c' is never used
+ fun drawBrick(c:Canvas,t:Any,x:Int,y:Int,p:Paint){}
+               ^
+tests/logic/Stubs.kt:10:25: warning: parameter 't' is never used
+ fun drawBrick(c:Canvas,t:Any,x:Int,y:Int,p:Paint){}
+                        ^
+tests/logic/Stubs.kt:10:31: warning: parameter 'x' is never used
+ fun drawBrick(c:Canvas,t:Any,x:Int,y:Int,p:Paint){}
+                              ^
+tests/logic/Stubs.kt:10:37: warning: parameter 'y' is never used
+ fun drawBrick(c:Canvas,t:Any,x:Int,y:Int,p:Paint){}
+                                    ^
+tests/logic/Stubs.kt:10:43: warning: parameter 'p' is never used
+ fun drawBrick(c:Canvas,t:Any,x:Int,y:Int,p:Paint){}
+                                          ^
+tests/logic/Stubs.kt:15:12: warning: parameter 'i' is never used
+ fun level(i:Int)=fixture
+           ^
+tests/logic/Stubs.kt:16:11: warning: parameter 'n' is never used
+ fun anim(n:String)=Anim()
+          ^
+tests/logic/Stubs.kt:17:17: warning: parameter 'n' is never used
+ fun tintedAnim(n:String,c:Int)=Anim()
+                ^
+tests/logic/Stubs.kt:17:26: warning: parameter 'c' is never used
+ fun tintedAnim(n:String,c:Int)=Anim()
+                         ^
+tests/logic/Stubs.kt:18:12: warning: parameter 'c' is never used
+ fun death(c:Int)=Anim()
+           ^
+tests/logic/Stubs.kt:19:16: warning: parameter 'n' is never used
+ fun character(n:String,c:Int)=Anim()
+               ^
+tests/logic/Stubs.kt:19:25: warning: parameter 'c' is never used
+ fun character(n:String,c:Int)=Anim()
+                        ^
+tests/logic/Stubs.kt:20:11: warning: parameter 'n' is never used
+ fun play(n:String,volume:Float=1f){}
+          ^
+tests/logic/Stubs.kt:20:20: warning: parameter 'volume' is never used
+ fun play(n:String,volume:Float=1f){}
+                   ^
+tests/logic/Tests.kt:84:8: warning: name shadowed: r
+   for(r in 0 until Original.playableBonusWeight(adventure)) weights[Original.playableBonusRecord(r,adventure)]++
+       ^
+tests/logic/Tests.kt:93:8: warning: name shadowed: g
+   val g=Game(Assets(Level(listOf(obj(63,1,7),obj(63,4,4)))),Mode.BATTLE,0,"worker",0,MatchOptions(cpus=1,difficulty=2),kotlin.random.Random(9))
+       ^
+PASS closed door blocks explosion
+PASS open door allows explosion
+PASS round verdict freezes gameplay and finishes
+PASS team colours consistent
+PASS dead fighter cannot place bomb
+PASS adventure starts with 5 lives
+PASS speed bonus is assigned, not stacked
+PASS bonus score added
+PASS L-I-F-E adds one life and resets letters
+PASS life cap 5
+PASS duplicate letter does not complete
+PASS fuse = 45 ticks at 32 Hz
+PASS speeds 2 and 2.5 px per tick
+PASS bonus chance = level x setting / 65536
+PASS bonus record weights
+PASS only confirmed bonus effects spawn
+PASS alien speed 307/256 px per tick
+PASS destructible tile blocks human movement in all 4 directions
+PASS moving and reversing walker reserves both cells
+PASS 24px sprite feet stay within the standing cell
+PASS regrowth cannot enter an occupied movement destination
+PASS mode-specific themes rotate and menu never plays in game
+PASS every successful drop selects a playable bonus with original relative weights
+PASS superfire increases range by 20
+PASS successful brick drop creates exactly one bonus
+PASS CPU uses a third simultaneous bomb when safe
+PASS CPU refuses extra bomb when existing fuse is too short
+PASS spectator chooses a live opponent and switches only on death
+PASS CTF camera prefers enemies and returns on respawn
+PASS adventure camera remains on human

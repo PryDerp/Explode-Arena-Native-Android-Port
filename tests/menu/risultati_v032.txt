@@ -1,0 +1,2 @@
+PASS: six original cubic paths, 68 segments, sampling, continuity, screen offsets, 1001 samples
+PASS recovered bomb and spark frame waits for menu003/004

@@ -1,0 +1,3 @@
+PASS: six original cubic paths, 68 segments, sampling, continuity, screen offsets, 1001 samples
+PASS recovered bomb and spark frame waits for menu003/004
+PASS 80 font/option combinations across both original layouts; row touch regions do not overlap

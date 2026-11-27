@@ -1,0 +1,63 @@
+Symbian E32, estratto direttamente dal SIS.
+1002f320: e59d506c     	ldr	r5, [sp, #0x6c]
+1002f324: e5dd4070     	ldrb	r4, [sp, #0x70]
+1002f328: e3a02000     	mov	r2, #0
+1002f32c: eb0016a5     	bl	0x10034dc8 <.text+0x34dc8> @ imm = #0x5a94
+1002f330: e59f3084     	ldr	r3, [pc, #0x84]         @ 0x2f3bc <.text+0x2f3bc>
+1002f334: e58a3000     	str	r3, [r10]
+1002f338: e28a0020     	add	r0, r10, #32
+1002f33c: ebff5453     	bl	0x10004490 <.text+0x4490> @ imm = #-0x2aeb4
+1002f340: e28a0024     	add	r0, r10, #36
+1002f344: ebff544a     	bl	0x10004474 <.text+0x4474> @ imm = #-0x2aed8
+1002f348: e28a7080     	add	r7, r10, #128
+1002f34c: e58d7014     	str	r7, [sp, #0x14]
+1002f350: e1a00007     	mov	r0, r7
+1002f354: ebff5433     	bl	0x10004428 <.text+0x4428> @ imm = #-0x2af34
+1002f358: e59980d8     	ldr	r8, [r9, #0xd8]
+1002f35c: e58d8018     	str	r8, [sp, #0x18]
+1002f360: e59d7074     	ldr	r7, [sp, #0x74]
+1002f364: e58a7074     	str	r7, [r10, #0x74]
+1002f368: e5ca4072     	strb	r4, [r10, #0x72]
+1002fc84: e3a09001     	mov	r9, #1
+1002fc88: e58d9018     	str	r9, [sp, #0x18]
+1002fc8c: e1a0a009     	mov	r10, r9
+1002fc90: e5d53072     	ldrb	r3, [r5, #0x72]
+1002fc94: e1590003     	cmp	r9, r3
+1002fc98: 2a000057     	bhs	0x1002fdfc <.text+0x2fdfc> @ imm = #0x15c
+1002fe08: e59d6020     	ldr	r6, [sp, #0x20]
+1002fe0c: e5d53072     	ldrb	r3, [r5, #0x72]
+1002fe10: e59d901c     	ldr	r9, [sp, #0x1c]
+1002fe14: e0497603     	sub	r7, r9, r3, lsl #12
+1002fe18: e5980040     	ldr	r0, [r8, #0x40]
+1002fe1c: e1a01006     	mov	r1, r6
+1002fe20: e1a02007     	mov	r2, r7
+1002fe24: eb001590     	bl	0x1003546c <.text+0x3546c> @ imm = #0x5640
+1002fe28: e2200001     	eor	r0, r0, #1
+1002fe2c: e3100001     	tst	r0, #1
+1002fe30: 0a000036     	beq	0x1002ff10 <.text+0x2ff10> @ imm = #0xd8
+1002fe8c: e3a00048     	mov	r0, #72
+1002fe90: e5951008     	ldr	r1, [r5, #0x8]
+1002fe94: eb0042df     	bl	0x10040a18 <.text+0x40a18> @ imm = #0x10b7c
+1002fe98: e250c000     	subs	r12, r0, #0
+1002fe9c: 0a000009     	beq	0x1002fec8 <.text+0x2fec8> @ imm = #0x24
+1002fea0: e5d52040     	ldrb	r2, [r5, #0x40]
+1002fea4: e5d53070     	ldrb	r3, [r5, #0x70]
+1002fea8: e5d51071     	ldrb	r1, [r5, #0x71]
+1002feac: e1833401     	orr	r3, r3, r1, lsl #8
+1002feb0: e88d00d8     	stm	sp, {r3, r4, r6, r7}
+1002feb4: e1a0000c     	mov	r0, r12
+1002feb8: e5951008     	ldr	r1, [r5, #0x8]
+1002febc: e5953074     	ldr	r3, [r5, #0x74]
+1002fec0: eb0042f1     	bl	0x10040a8c <.text+0x40a8c> @ imm = #0x10bc4
+1002fec4: e1a0c000     	mov	r12, r0
+10037dec: e3a03001     	mov	r3, #1
+10037df0: e1c434b8     	strh	r3, [r4, #72]
+10037df4: e5c43045     	strb	r3, [r4, #0x45]
+10039ac8: e58d6000     	str	r6, [sp]
+10039acc: e5d41045     	ldrb	r1, [r4, #0x45]
+10039ad0: e98d0012     	stmib	sp, {r1, r4}
+10039ad4: e1a0000c     	mov	r0, r12
+10039ad8: e5941008     	ldr	r1, [r4, #0x8]
+10039adc: e2822008     	add	r2, r2, #8
+10039ae0: e2833008     	add	r3, r3, #8
+10039ae4: ebffd607     	bl	0x1002f308 <.text+0x2f308> @ imm = #-0xa7e4

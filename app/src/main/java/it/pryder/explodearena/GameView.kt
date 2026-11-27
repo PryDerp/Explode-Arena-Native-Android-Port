@@ -1,0 +1,1001 @@
+package it.pryder.explodearena
+
+import android.content.Context
+import android.graphics.ColorMatrix
+import android.graphics.ColorMatrixColorFilter
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffXfermode
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.Rect
+import android.graphics.RectF
+import android.graphics.Typeface
+import android.view.MotionEvent
+import android.view.SurfaceHolder
+import android.view.SurfaceView
+import kotlin.math.abs
+import kotlin.math.hypot
+import kotlin.math.min
+import kotlin.math.floor
+import kotlin.math.roundToInt
+
+/**
+ * Schermate ricostruite sul menu originale:
+ * splash Element Studio -> logo Infinite Dreams -> titolo/menu principale -> scelta eroe -> modalità -> partita.
+ * I menu usano gli sfondi originali (menu.lvl000-020) disegnati a 176x208 e scalati.
+ */
+class GameView(context: Context) : SurfaceView(context), SurfaceHolder.Callback, Runnable {
+
+    private enum class Screen { SPLASH, MAIN, SELECT, MODES, OPTIONS, SETTINGS, CREDITS, HELP, PLAY }
+
+    private class Button(val rect: RectF, val label: String, val color: Int, val action: () -> Unit)
+
+    private val assets = Assets(context)
+    private val aiSessionRandom = OriginalRandom.fromClock()
+    private val lock = Any()
+
+    private var screen = Screen.SPLASH
+    private var transitionDirection = 0
+    private var screenT = 0f          // secondi da quando la schermata è aperta
+    private var mode = Mode.BATTLE
+    private var multiplayerMenu = false
+    private var mainSelection = 1
+    private var modeSelection = 1
+    private var heroColorFocus = false
+    private var menuNotice = ""
+    private var noticeUntil = 0f
+    private var charIndex = 0
+    private var color = 0
+    private var levelIndex = 0
+    private var game: Game? = null
+    private var t = 0f
+    private var jinglePlayed = false
+
+    // opzioni multiplayer (menu originale: modalità, CPU, difficoltà, tempo, vittorie)
+    private var optCtf = false
+    private var optDomination = false
+    private var optLms = false
+    private var optLmsTime = 3
+    private val series = RoundSeries()
+    private var optDominationTime = 3
+    private var optCpus = 3
+    private var optDiff = 1
+    private var optTime = 2
+    private var optWins = 1
+    private var optScore = 1
+    private var optBonus = 1     // impostazione originale 0x6C: pochi / normali / molti
+    private var optionFocus = 2
+    private var optRegrow = 1    // impostazione originale 0x6B: ricrescita dei blocchi
+
+    private val menuBomb = assets.anim("menu_bomb")
+    // font originali: grande dorato e piccolo bianco
+    private val fontBig = OriginalBitmapText(context.assets, "menu_1")
+    private val fontSmall = OriginalBitmapText(context.assets, "menu_0")
+    private val fontPink = OriginalBitmapText(context.assets, "menu_1_pink")
+    private val fontCyan = OriginalBitmapText(context.assets, "menu_1_cyan")
+    private val menuSpark = assets.anim("menu_spark")
+    private val darkArt = Paint().apply {
+        isFilterBitmap = false
+        val cm = ColorMatrix().apply { setSaturation(0f) }
+        cm.postConcat(ColorMatrix(floatArrayOf(
+            .26f,0f,0f,0f,0f, 0f,.26f,0f,0f,0f, 0f,0f,.26f,0f,0f, 0f,0f,0f,1f,0f)))
+        colorFilter = ColorMatrixColorFilter(cm)
+    }
+    private val sparkPaint = Paint().apply {
+        isFilterBitmap = false; xfermode = PorterDuffXfermode(PorterDuff.Mode.ADD)
+    }
+    private val hudBig = OriginalBitmapText(context.assets, "game_1")
+    private val hudSmall = OriginalBitmapText(context.assets, "game_0")
+    private val trophy = assets.anim("trophy")
+    private val hudCup = assets.anim("hud_cup")
+    private val hudTimerPanel = assets.anim("hud_timer")
+    private val hudTeamPanel = assets.anim("hud_team_panel")
+
+    private val pixel = Paint().apply { isFilterBitmap = false; isAntiAlias = false }
+    private val fill = Paint().apply { isAntiAlias = true }
+    private val text = Paint().apply {
+        isAntiAlias = true; color = Color.WHITE; textAlign = Paint.Align.CENTER
+        typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+    }
+    private val outline = Paint().apply {
+        isAntiAlias = true; color = Color.BLACK; textAlign = Paint.Align.CENTER
+        typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+        style = Paint.Style.STROKE; strokeWidth = 3f
+    }
+    private val buttons = mutableListOf<Button>()
+
+    // trasformazione menu (176x208 originali -> schermo)
+    private var ms = 1f
+    private var moy = 0f
+    private var mox = 0f
+
+    // layout di gioco
+    private var scale = 1f
+    private var gameH = 0
+    private var viewH = 0
+    private var dpadX = 0f; private var dpadY = 0f; private var dpadR = 0f
+    private var bombX = 0f; private var bombY = 0f; private var bombR = 0f
+    private var dpadPointer = -1
+
+    @Volatile private var running = false
+    private var thread: Thread? = null
+
+    init { holder.addCallback(this) }
+
+    // ---------------- ciclo ----------------
+    override fun surfaceCreated(h: SurfaceHolder) { if (game?.paused != true) assets.startMusic(game?.finished != true); startLoop() }
+    override fun surfaceDestroyed(h: SurfaceHolder) = pause()
+
+    override fun surfaceChanged(h: SurfaceHolder, format: Int, w: Int, hgt: Int) {
+        synchronized(lock) {
+            val fit = min(w / MenuScreen.W.toFloat(), hgt / MenuScreen.H.toFloat())
+            // Prefer an integer scale, preserving the native pixel grid.
+            ms = if (fit >= 1f) floor(fit) else fit
+            mox = ((w - MenuScreen.W * ms) / 2f).roundToInt().toFloat()
+            moy = ((hgt - MenuScreen.H * ms) / 2f).roundToInt().toFloat()
+            scale = w / VIEW_W.toFloat()
+            gameH = (hgt * 0.64f).toInt()
+            viewH = (gameH / scale).toInt()
+            val ctrlTop = gameH.toFloat()
+            val ctrlH = hgt - ctrlTop
+            dpadR = min(w * 0.21f, ctrlH * 0.36f)
+            dpadX = w * 0.05f + dpadR
+            dpadY = ctrlTop + ctrlH * 0.58f
+            bombR = dpadR * 0.6f
+            bombX = w - w * 0.07f - bombR
+            bombY = dpadY
+        }
+    }
+
+    private fun startLoop() {
+        if (thread != null) return
+        running = true
+        thread = Thread(this, "game-loop").also { it.start() }
+    }
+
+    fun pause() {
+        running = false; thread?.join(); thread = null
+        synchronized(lock) {
+            dpadPointer = -1
+            game?.human?.let { it.wantDir = -1; it.wantBomb = false; it.wantDetonate = false }
+            assets.pauseMusic()
+        }
+    }
+    fun release() { pause(); assets.release() }
+    fun resume() { if (holder.surface.isValid) { if (game?.paused != true) assets.startMusic(game?.finished != true); startLoop() } }
+
+    override fun run() {
+        var last = System.nanoTime()
+        while (running) {
+            val now = System.nanoTime()
+            val dt = ((now - last) / 1_000_000_000f).coerceAtMost(0.05f)
+            last = now
+            val canvas = holder.lockCanvas() ?: continue
+            try {
+                synchronized(lock) {
+                    if (game?.paused != true) { t += dt; screenT += dt }
+                    if (screen == Screen.PLAY) game?.let { if (!it.finished) it.update(dt) }
+                    buttons.clear()
+                    val offset = MenuMotion.transitionOffset(screenT, transitionDirection)
+                    val sliding = offset != 0 && screen in listOf(Screen.MAIN, Screen.SELECT, Screen.MODES)
+                    if (sliding) {
+                        canvas.drawColor(Color.BLACK)
+                        canvas.save()
+                        canvas.clipRect(mox, moy, mox + MenuScreen.W * ms, moy + MenuScreen.H * ms)
+                        canvas.translate(offset * ms, 0f)
+                    }
+                    when (screen) {
+                        Screen.SPLASH -> drawSplash(canvas)
+                        Screen.MAIN -> drawMain(canvas)
+                        Screen.SELECT -> drawSelect(canvas)
+                        Screen.MODES -> drawModes(canvas)
+                        Screen.SETTINGS, Screen.CREDITS, Screen.HELP -> drawInfoMenu(canvas)
+                        Screen.OPTIONS -> drawOptions(canvas)
+                        Screen.PLAY -> drawPlay(canvas)
+                    }
+                    if (sliding) { canvas.restore(); buttons.clear() }
+                }
+            } finally { holder.unlockCanvasAndPost(canvas) }
+        }
+    }
+
+    private fun go(s: Screen) {
+        val sequence = listOf(Screen.MAIN, Screen.SELECT, Screen.MODES)
+        val from = sequence.indexOf(screen); val to = sequence.indexOf(s)
+        transitionDirection = if (from >= 0 && to >= 0) (to - from).coerceIn(-1, 1) else 0
+        screen = s; screenT = 0f; dpadPointer = -1; menuNotice = ""
+        if (s == Screen.OPTIONS) optionFocus = 2
+        buttons.clear()
+        if (s != Screen.PLAY) assets.playMusic("menu")
+    }
+
+    // ---------------- utilità menu (coordinate 176x208) ----------------
+    private fun mx(x: Float) = x * ms + mox
+    private fun my(y: Float) = y * ms + moy
+
+    private fun drawMenuBg(c: Canvas, index: Int, tt: Float = screenT) {
+        c.drawColor(Color.BLACK)
+        c.save()
+        c.translate(mox, moy)
+        c.scale(ms, ms)
+        c.clipRect(0, 0, MenuScreen.W, MenuScreen.H)
+        assets.menuScreen(index).draw(c, tt, pixel)
+        c.restore()
+    }
+
+    /** Testo con contorno, in coordinate del menu; size in pixel originali. */
+    @Suppress("UNUSED_PARAMETER")
+    private fun label(c: Canvas, s: String, x: Float, y: Float, size: Float, col: Int = Color.WHITE) {
+        // font originali: size >= 10 -> grande dorato, altrimenti piccolo bianco (y = linea di base)
+        val f = if (size >= 10f) fontBig else fontSmall
+        val fit = min(1f, 170f / maxOf(1f, f.measure(s)))
+        val top = y - f.height * fit * 0.8f
+        f.draw(c, s, mx(x), my(top), ms * fit, centered = true)
+    }
+
+    /** Testo con font originale in coordinate schermo, centrato e adattato alla larghezza massima. */
+    private fun screenText(c: Canvas, f: OriginalBitmapText, s: String, cx: Float, top: Float, pxScale: Float, maxW: Float) {
+        val k = min(pxScale, maxW / maxOf(1f, f.measure(s)))
+        f.draw(c, s, cx, top, k, centered = true)
+    }
+
+    /** Voce di menu su una barra scura con la bomba originale come indicatore. */
+    private fun menuItem(c: Canvas, s: String, y: Float, action: () -> Unit) {
+        val r = RectF(mx(18f), my(y - 11f), mx(158f), my(y + 5f))
+        fill.color = Color.argb(170, 0, 0, 30)
+        c.drawRoundRect(r, 6 * ms, 6 * ms, fill)
+        fill.color = Color.argb(255, 120, 140, 255)
+        fill.style = Paint.Style.STROKE; fill.strokeWidth = ms
+        c.drawRoundRect(r, 6 * ms, 6 * ms, fill)
+        fill.style = Paint.Style.FILL
+        label(c, s, 92f, y, 10f)
+        val b = Rect(mx(6f).toInt(), my(y - 13f).toInt(), mx(26f).toInt(), my(y + 7f).toInt())
+        menuBomb.drawIn(c, ((t * 3).toInt()) % 2, b, pixel)
+        buttons += Button(r, "", 0, action)
+    }
+
+    private fun arrowButton(c: Canvas, s: String, x: Float, y: Float, action: () -> Unit) {
+        val r = RectF(mx(x - 9f), my(y - 10f), mx(x + 9f), my(y + 8f))
+        fill.color = Color.argb(170, 0, 0, 30)
+        c.drawRoundRect(r, 5 * ms, 5 * ms, fill)
+        label(c, s, x, y + 2f, 12f, Color.rgb(255, 200, 60))
+        buttons += Button(r, "", 0) { action(); assets.play("menu_move") }
+    }
+
+    // ---------------- tre menu ricostruiti da screenshot ----------------
+    // Coordinate native 176x208: tutti gli elementi restano interattivi e scalano insieme.
+    private fun originalBg(c: Canvas, index: Int) {
+        c.drawColor(Color.BLACK)
+        c.save()
+        c.translate(mox, moy)
+        c.scale(ms, ms)
+        c.clipRect(0, 0, MenuScreen.W, MenuScreen.H)
+        assets.menuScreen(index).drawOriginalLayout(c, screenT, pixel, menuSpark)
+        c.restore()
+    }
+
+    private fun originalText(c: Canvas, value: String, x: Float, top: Float,
+                             f: OriginalBitmapText = fontPink, size: Float = 1f, maxWidth: Float = 170f) {
+        val k = min(size, maxWidth / maxOf(1f, f.measure(value)))
+        f.draw(c, value, mx(x), my(top), ms * k, centered = true)
+    }
+
+    private fun hit(l: Float, y: Float, r: Float, bottom: Float, action: () -> Unit) {
+        buttons += Button(RectF(mx(l), my(y), mx(r), my(bottom)), "", 0, action)
+    }
+
+    private fun menuNotice(message: String) {
+        menuNotice = message; noticeUntil = t + 2.8f
+        assets.play("menu_abort")
+    }
+
+    private fun drawNotice(c: Canvas) {
+        if (t >= noticeUntil || menuNotice.isEmpty()) return
+        fill.color = Color.argb(220, 10, 10, 35)
+        c.drawRect(mx(4f), my(47f), mx(172f), my(64f), fill)
+        originalText(c, menuNotice, 88f, 50f, fontSmall, 1f, 164f)
+    }
+
+    private fun drawSplash(c: Canvas) {
+        val first = screenT < 2.5f
+        drawMenuBg(c, if (first) 0 else 1, if (first) screenT else screenT - 2.5f)
+        if (screenT > 5f) { go(Screen.MAIN); return }
+        buttons += Button(RectF(0f, 0f, width.toFloat(), height.toFloat()), "", 0) { go(Screen.MAIN) }
+    }
+
+    private fun drawMain(c: Canvas) {
+        originalBg(c, 10)
+        originalText(c, "VERSION 1.1", 88f, 62f, fontSmall, .95f)
+        val names = listOf("SINGLE PLAYER", "MULTIPLAYER", "OPTIONS", "CREDITS", "HELP", "EXIT")
+        val tops = floatArrayOf(123f, 138f, 154f, 166f, 178f, 190f)
+        for (i in names.indices) {
+            originalText(c, names[i], 88f, tops[i], if (i == mainSelection) fontBig else fontPink,
+                if (i < 2) 1f else .83f)
+            hit(16f, tops[i], 160f, if (i == names.lastIndex) 208f else tops[i+1]) {
+                mainSelection = i; assets.play("menu_select")
+                when (i) {
+                    0, 1 -> {
+                        multiplayerMenu = i == 1; mode = Mode.BATTLE; optCtf = false; optDomination = false; optLms = false
+                        levelIndex = 0; modeSelection = 1; heroColorFocus = false; go(Screen.SELECT)
+                    }
+                    2 -> go(Screen.SETTINGS)
+                    3 -> go(Screen.CREDITS)
+                    4 -> go(Screen.HELP)
+                    5 -> (context as? android.app.Activity)?.finish()
+                }
+            }
+        }
+    }
+
+    private fun header(c: Canvas, right: Boolean, titleOverride: String? = null) {
+        val bx = if (right) 134 else 0
+        val title = titleOverride ?: if (multiplayerMenu) "MULTIPLAYER" else if (right) "SINGLE PLAYER" else "SINGLEPLAYER"
+        menuBomb.drawIn(c, MenuMotion.originalBombFrame(screenT, right),
+            Rect(mx(bx.toFloat()).toInt(), my(0f).toInt(), mx(bx+40f).toInt(), my(40f).toInt()), pixel)
+        originalText(c, title, if (right) 66f else 100f, 12f, fontCyan, 1.05f, 128f)
+        c.save()
+        c.clipRect(mx(0f), my(0f), mx(176f), my(208f))
+        val flame = MenuMotion.smallFuse(screenT, bx, 0)
+        drawMenuSpark(c, flame.x.toFloat(), flame.y.toFloat(), 16, screenT, flame.alpha, if (right) 0 else 1)
+        // Native object anchors recovered from menu003 (67,33) and (56,12).
+        // menu004's header is mirrored in the current reference layout; mirror its anchors too.
+        val stars = if (right) MODE_STARS else HERO_STARS
+        for (i in stars.indices) {
+            val a = stars[i]
+            val phase = screenT + i * .43f
+            drawMenuSpark(c, a.first, a.second, 32, phase, 255)
+        }
+        c.restore()
+    }
+
+    private fun drawMenuSpark(c: Canvas, x: Float, y: Float, size: Int, seconds: Float, alpha: Int, wait: Int = 0) {
+        val half = size / 2f
+        sparkPaint.alpha = alpha
+        menuSpark.drawIn(c, MenuMotion.originalSparkFrame(seconds, wait),
+            Rect(mx(x-half).toInt(), my(y-half).toInt(), mx(x+half).toInt(), my(y+half).toInt()), sparkPaint)
+        sparkPaint.alpha = 255
+    }
+
+    private fun drawSelect(c: Canvas) {
+        originalBg(c, 3); header(c, false)
+        val xs = floatArrayOf(22f, 59f, 90f, 123f)
+        val ys = floatArrayOf(75f, 68f, 68f, 70f)
+        // Tutte le quattro illustrazioni originali: selezionato a colori, gli altri oscurati.
+        for (i in CHARS.indices) {
+            val art = assets.art(CHARS[i], color)
+            art.drawIn(c, 0, Rect(mx(xs[i]).toInt(), my(ys[i]).toInt(),
+                mx(xs[i]+art.w).toInt(), my(ys[i]+art.h).toInt()), if (i == charIndex) pixel else darkArt)
+            hit(xs[i], 65f, min(176f, xs[i]+art.w), 135f) {
+                charIndex = i; heroColorFocus = false; assets.play("menu_move")
+            }
+        }
+        originalText(c, "SELECT HERO", 88f, 135f, if (!heroColorFocus) fontBig else fontPink, .84f, 80f)
+        drawArrow(c, 43f, 141f, false, !heroColorFocus)
+        drawArrow(c, 133f, 141f, true, !heroColorFocus)
+        hit(32f, 135f, 57f, 150f) { charIndex = (charIndex+3)%4; heroColorFocus = false; assets.play("menu_move") }
+        hit(119f, 135f, 145f, 150f) { charIndex = (charIndex+1)%4; heroColorFocus = false; assets.play("menu_move") }
+        hit(57f, 135f, 119f, 150f) { charIndex = (charIndex+1)%4; heroColorFocus = false; assets.play("menu_move") }
+        drawSwatches(c)
+        originalText(c, "SELECT COLOR", 88f, 170f, if (heroColorFocus) fontBig else fontPink, .83f, 84f)
+        drawArrow(c, 40f, 176f, false, heroColorFocus)
+        drawArrow(c, 136f, 176f, true, heroColorFocus)
+        val n = assets.playerPalettes.size
+        hit(27f, 169f, 54f, 188f) { color = (color+n-1)%n; heroColorFocus = true; assets.play("menu_move") }
+        hit(122f, 169f, 149f, 188f) { color = (color+1)%n; heroColorFocus = true; assets.play("menu_move") }
+        originalText(c, "BACK", 30f, 192f, fontPink, .85f)
+        originalText(c, "PROCEED", 136f, 192f, fontPink, .85f)
+        hit(0f, 190f, 64f, 208f) { assets.play("menu_abort"); go(Screen.MAIN) }
+        hit(104f, 190f, 176f, 208f) { assets.play("menu_select"); go(Screen.MODES) }
+    }
+
+    private fun drawArrow(c: Canvas, x: Float, y: Float, right: Boolean, gold: Boolean) {
+        val d = if (right) 1f else -1f
+        fun path(dx: Float, dy: Float): android.graphics.Path = android.graphics.Path().apply {
+            moveTo(mx(x+d*5f+dx), my(y+dy)); lineTo(mx(x-d*1f+dx),my(y-6f+dy))
+            lineTo(mx(x-d*1f+dx),my(y-3f+dy)); lineTo(mx(x-d*5f+dx),my(y-3f+dy))
+            lineTo(mx(x-d*5f+dx),my(y+3f+dy)); lineTo(mx(x-d*1f+dx),my(y+3f+dy))
+            lineTo(mx(x-d*1f+dx),my(y+6f+dy)); close()
+        }
+        fill.color = Color.BLACK; c.drawPath(path(0f,1.1f),fill)
+        fill.color = if (gold) Color.rgb(255,198,54) else Color.rgb(212,81,185); c.drawPath(path(0f,0f),fill)
+    }
+
+    private fun drawSwatches(c: Canvas) {
+        // I nove colori realmente decodificati. L'ultimo riquadro grigio della reference non ha
+        // ancora una palette identificata: viene visualizzato ma non è selezionabile.
+        val palettes = assets.playerPalettes
+        for (i in 0..palettes.size) {
+            val x = 34f+i*11f; val y = 151f
+            val pal = palettes.getOrNull(i)
+            val selected = i == color
+            fill.color = Color.BLACK; c.drawRect(mx(x), my(y), mx(x+11f), my(y+18f), fill)
+            val primary = pal?.get(10) ?: Color.rgb(146,146,150)
+            val secondary = pal?.get(6) ?: Color.rgb(55,55,60)
+            fill.color = primary; c.drawRect(mx(x+1f),my(y+1f),mx(x+10f),my(y+17f),fill)
+            fill.color = secondary
+            val triangle = android.graphics.Path().apply {
+                moveTo(mx(x+10f),my(y+11f)); lineTo(mx(x+10f),my(y+17f)); lineTo(mx(x+4f),my(y+17f)); close()
+            }; c.drawPath(triangle,fill)
+            if (!selected) { fill.color = Color.argb(95,0,0,0); c.drawRect(mx(x+1f),my(y+1f),mx(x+10f),my(y+17f),fill) }
+            else { fill.color = Color.rgb(200,240,255); fill.style = Paint.Style.STROKE; fill.strokeWidth = ms
+                c.drawRect(mx(x+1f),my(y+1f),mx(x+10f),my(y+17f),fill); fill.style = Paint.Style.FILL }
+            if (pal != null) hit(x,y,x+11f,y+18f) { color = i; heroColorFocus = true; assets.play("menu_move") }
+        }
+    }
+
+    private fun drawModes(c: Canvas) {
+        originalBg(c, 4); header(c, true)
+        val names = listOf("ARCADE", "DEATHMATCH", "LAST MAN STANDING", "CAPTURE THE FLAG", "DOMINATION", "BACK")
+        val tops = floatArrayOf(107f, 129f, 145f, 161f, 177f, 193f)
+        val centers = floatArrayOf(43f, 62f, 63f, 64f, 77f, 78f)
+        for (i in names.indices) {
+            val size = if (i == 0) 1f else .82f
+            originalText(c, names[i], centers[i], tops[i], if (i == modeSelection) fontBig else fontPink, size, if(i==0) 83f else 126f)
+            hit(0f,tops[i],140f,if(i==names.lastIndex)208f else tops[i+1]) {
+                modeSelection = i
+                when (i) {
+                    0 -> if (multiplayerMenu) menuNotice("ARCADE: SINGLE PLAYER ONLY") else {
+                        mode = Mode.ADVENTURE; optCtf = false; optDomination = false; optLms = false; levelIndex = 0; assets.play("menu_select"); go(Screen.OPTIONS)
+                    }
+                    1, 2, 3, 4 -> { mode = Mode.BATTLE; optCtf = i == 3; optDomination = i == 4; optLms = i == 2; levelIndex = 0; assets.play("menu_select"); go(Screen.OPTIONS) }
+                    5 -> { assets.play("menu_abort"); go(Screen.SELECT) }
+                }
+            }
+        }
+        if (multiplayerMenu) originalText(c,"LOCAL CPU MATCHES",88f,37f,fontSmall,.85f)
+        drawNotice(c)
+    }
+
+    private fun drawInfoMenu(c: Canvas) {
+        originalBg(c, 3)
+        val name = when(screen) { Screen.SETTINGS -> "OPTIONS"; Screen.CREDITS -> "CREDITS"; else -> "HELP" }
+        originalText(c,name,88f,12f,fontCyan,1f)
+        when (screen) {
+            Screen.SETTINGS -> {
+                originalText(c,if(assets.musicOn) "MUSIC ON" else "MUSIC OFF",88f,131f,fontBig,.9f)
+                hit(20f,128f,156f,153f) { assets.musicOn = !assets.musicOn; assets.play("menu_move") }
+            }
+            Screen.CREDITS -> {
+                originalText(c,"INFINITE DREAMS",88f,125f,fontBig,.75f)
+                originalText(c,"ORIGINAL GAME: 2004",88f,148f,fontSmall)
+                originalText(c,"ANDROID FAN PORT 0.39",88f,163f,fontSmall)
+            }
+            else -> {
+                originalText(c,"MOVE WITH THE D-PAD",88f,130f,fontSmall)
+                originalText(c,"TAP THE BOMB TO DROP IT",88f,146f,fontSmall)
+                originalText(c,"MULTIPLAYER: LOCAL CPU",88f,162f,fontSmall)
+            }
+        }
+        originalText(c,"BACK",30f,192f,fontPink,.85f)
+        hit(0f,190f,72f,208f) { assets.play("menu_abort"); go(Screen.MAIN) }
+    }
+
+    private fun bigButton(c: Canvas, s: String, action: () -> Unit) {
+        val r = RectF(mx(52f), my(181f), mx(124f), my(201f))
+        fill.color = Color.rgb(200, 70, 20)
+        c.drawRoundRect(r, 6 * ms, 6 * ms, fill)
+        label(c, s, 88f, 196f, 12f)
+        buttons += Button(r, "", 0, action)
+    }
+
+    // ---------------- opzioni della partita multiplayer ----------------
+    private fun drawOptions(c: Canvas) {
+        if (mode == Mode.ADVENTURE) {
+            originalBg(c, 3)
+            originalText(c, "ARCADE", 88f, 12f, fontCyan)
+            val list = levelList()
+            label(c, "LIVELLO ${levelIndex + 1}/${list.size}", 88f, 151f, 8f)
+            arrowButton(c, "<", 30f, 148f) { levelIndex = (levelIndex + list.size - 1) % list.size }
+            arrowButton(c, ">", 146f, 148f) { levelIndex = (levelIndex + 1) % list.size }
+            originalText(c,"BACK",30f,192f,fontPink,.8f)
+            hit(0f,190f,58f,208f) { go(Screen.MODES) }
+            originalText(c,"START",138f,192f,fontBig,.85f)
+            hit(112f,190f,176f,208f) { newMatch() }
+            return
+        }
+        // Menu 005 / 012 contain five navigable text objects in the original data.
+        // The menu 006 handset bars are not a seven-row settings grid.
+        val menuId = if (multiplayerMenu) 12 else 5
+        originalBg(c, menuId)
+        val modeName = when {
+            optLms -> "LAST MAN STANDING"
+            optDomination -> "DOMINATION"
+            optCtf -> "CAPTURE THE FLAG"
+            else -> "DEATHMATCH"
+        }
+        header(c, true, modeName)
+        val list = levelList()
+        levelIndex = levelIndex.coerceIn(0, list.lastIndex)
+        optCpus = optCpus.coerceIn(1, Level.maxCpus(list[levelIndex]))
+        val timeIndex = if (optLms) optLmsTime else if (optDomination) optDominationTime else optTime
+        val timeText = if (TIMES[timeIndex] == 0) "UNLIMITED" else "${TIMES[timeIndex] / 60}:00"
+        val rows = listOf(
+            "DIFFICULTY: ${listOf("EASY", "NORMAL", "HARD")[optDiff]}" to 2,
+            "TIME: $timeText" to 3,
+            (if (optLms || optDomination || optCtf) "CUPS TO WIN: ${WINS[optWins]}" else "POINTS: ${SCORE_LIMITS[optScore]}") to 4,
+            "BONUSES: ${listOf("FEW", "NORMAL", "MANY")[optBonus]}" to 5,
+            "BLOCKS: ${listOf("FAST", "NORMAL", "SLOW")[optRegrow]}" to 6
+        )
+        // The text object anchors are recovered from menu_original_objects.json.
+        // Mapping labels to those anchors and the two Android-local selectors is provisional.
+        val anchors = if (menuId == 12) listOf(47f to 114f, 65f to 134f, 65f to 150f, 67f to 166f, 79f to 182f)
+                      else listOf(54f to 118f, 64f to 134f, 68f to 150f, 72f to 166f, 78f to 182f)
+        for (i in rows.indices) {
+            val (value, setting) = rows[i]
+            val (cx, cy) = anchors[i]
+            if (setting == 4 && !optLms && !optDomination && !optCtf) {
+                // Deathmatch: limite punti del round e coppe della serie, separati.
+                originalText(c, "POINTS: ${SCORE_LIMITS[optScore]}", 44f, cy-7f,
+                    if (optionFocus == 4) fontBig else fontPink, .76f, 82f)
+                originalText(c, "CUPS: ${WINS[optWins]}", 132f, cy-7f,
+                    if (optionFocus == 8) fontBig else fontPink, .76f, 82f)
+                hit(0f, cy-8f, 88f, cy+8f) { optionFocus=4; changeOption(4); assets.play("menu_move") }
+                hit(88f, cy-8f, 176f, cy+8f) { optionFocus=8; changeOption(8); assets.play("menu_move") }
+                continue
+            }
+            val maxW = (2f * min(cx, 176f - cx) - 4f).coerceAtMost(150f)
+            val font = if (optionFocus == setting) fontBig else fontPink
+            originalText(c, value, cx, cy - 7f, font, .76f, maxW)
+            hit(0f, cy - 8f, 176f, cy + 8f) {
+                optionFocus = setting; changeOption(setting); assets.play("menu_move")
+            }
+        }
+        // CPU and arena are Android-local controls, above the five original rows.
+        originalText(c, "CPU: $optCpus", 88f, 60f, if (optionFocus == 1) fontBig else fontPink, .85f, 104f)
+        drawArrow(c, 30f, 67f, false, optionFocus == 1)
+        drawArrow(c, 146f, 67f, true, optionFocus == 1)
+        hit(10f, 57f, 49f, 79f) {
+            optionFocus = 1; optCpus = if (optCpus <= 1) Level.maxCpus(list[levelIndex]) else optCpus - 1; assets.play("menu_move")
+        }
+        hit(49f, 57f, 166f, 79f) { optionFocus = 1; changeOption(1); assets.play("menu_move") }
+        originalText(c, "ARENA ${levelIndex + 1}/${list.size}", 88f, 84f, if (optionFocus == 7) fontBig else fontPink, .85f, 104f)
+        drawArrow(c, 30f, 91f, false, optionFocus == 7)
+        drawArrow(c, 146f, 91f, true, optionFocus == 7)
+        hit(10f, 81f, 49f, 102f) { optionFocus = 7; levelIndex = (levelIndex + list.size - 1) % list.size; assets.play("menu_move") }
+        hit(49f, 81f, 166f, 102f) { optionFocus = 7; levelIndex = (levelIndex + 1) % list.size; assets.play("menu_move") }
+        originalText(c, "BACK", 30f, 193f, fontPink, .85f, 56f)
+        hit(0f, 192f, 70f, 208f) { assets.play("menu_abort"); go(Screen.MODES) }
+        originalText(c, "START", 138f, 193f, fontBig, .85f, 70f)
+        hit(106f, 192f, 176f, 208f) { newMatch() }
+    }
+
+    private fun changeOption(i: Int) {
+        when (i) {
+            0 -> { go(Screen.MODES) }
+            1 -> optCpus = optCpus % Level.maxCpus(levelList()[levelIndex]) + 1
+            2 -> optDiff = (optDiff + 1) % DIFF.size
+            3 -> if (optLms) { optLmsTime = (optLmsTime + 1) % TIMES.size } else if (optDomination) { optDominationTime = (optDominationTime + 1) % TIMES.size } else { optTime = (optTime + 1) % TIMES.size }
+            4 -> if (optLms || optDomination || optCtf) { optWins = (optWins + 1) % WINS.size } else { optScore = (optScore + 1) % SCORE_LIMITS.size }
+            5 -> optBonus = (optBonus + 1) % BONUS_NAMES.size
+            6 -> optRegrow = (optRegrow + 1) % REGROW_NAMES.size
+            8 -> optWins = (optWins + 1) % WINS.size
+        }
+    }
+
+    private fun levelList() = when {
+        mode == Mode.ADVENTURE -> Level.ADVENTURE_LEVELS
+        optDomination -> Level.DOMINATION_LEVELS
+        optCtf -> Level.CTF_LEVELS
+        else -> Level.BATTLE_LEVELS
+    }
+
+    private fun options() = MatchOptions(optCtf, optCpus.coerceAtMost(Level.maxCpus(levelList()[levelIndex])), optDiff, TIMES[if (optLms) optLmsTime else if (optDomination) optDominationTime else optTime], WINS[optWins], optBonus, optRegrow, SCORE_LIMITS[optScore], optDomination, Original.DOMINATION_LIMIT, lastManStanding = optLms)
+
+    /** Nuova partita: il nuovo Game inizializza a zero i punteggi. */
+    private fun newMatch() { series.reset(); startGame() }
+
+    private fun startGame() {
+        buttons.clear()
+        val g = Game(assets, mode, levelList()[levelIndex], CHARS[charIndex], color, options(), aiSessionRandom = aiSessionRandom)
+        game = g
+        jinglePlayed = false
+        screen = Screen.PLAY; screenT = 0f; dpadPointer = -1
+        assets.play("menu_select")
+        assets.playMusic(GameMusic.track(g.mode, g.ctf, g.level.music, series.round))
+        assets.startMusic()
+    }
+
+    // ---------------- partita ----------------
+    private fun drawPlay(c: Canvas) {
+        val g = game ?: return
+        c.drawColor(Color.BLACK)
+        val p = g.cameraTarget()
+        if (!g.human.alive && g.mode == Mode.BATTLE) dpadPointer = -1
+        val viewW = VIEW_W
+        val lw = g.level.width; val lh = g.level.height
+        val camX = if (lw <= viewW) -(viewW - lw) / 2f else (p.x - viewW / 2f).coerceIn(0f, (lw - viewW).toFloat())
+        val camY = if (lh <= viewH) -(viewH - lh) / 2f else (p.y - viewH / 2f).coerceIn(0f, (lh - viewH).toFloat())
+        c.save()
+        c.clipRect(0, 0, width, gameH)
+        c.scale(scale, scale)
+        c.translate(-camX, -camY)
+        g.draw(c, pixel)
+        c.restore()
+
+        if (g.finished && (g.lastManStanding || g.domination || g.ctf || g.deathmatch)) series.record(g.roundWinner)
+        drawHud(c, g)
+        if (g.paused) {
+            buttons.clear()
+            drawPause(c)
+            drawButtons(c)
+            return
+        }
+        if (g.human.alive || g.mode == Mode.ADVENTURE) drawPad(c)
+        if (g.finished) {
+            if (!jinglePlayed) { jinglePlayed = true; assets.playJingle(if (g.won) "vittoria" else "sconfitta") }
+            drawResult(c, g)
+        }
+        drawButtons(c)
+    }
+
+    private fun drawHud(c: Canvas, g: Game) {
+        val w = width.toFloat()
+        if (g.domination || g.lastManStanding || g.ctf || g.deathmatch) {
+            if (g.domination) drawDominationHud(c, g) else if (g.ctf) drawCtfHud(c, g) else if (g.deathmatch) drawDeathmatchHud(c, g) else drawLmsHud(c, g)
+            addButton(w * 0.78f, gameH + height * 0.015f, w * 0.97f, gameH + height * 0.065f, "MENU", Color.rgb(60, 60, 110)) {
+                if (g.finished) leaveMatch() else toggleMatchPause()
+            }
+            return
+        }
+        fill.color = Color.rgb(20, 20, 40)
+        c.drawRect(0f, gameH.toFloat(), w, height.toFloat(), fill)
+        fill.color = Color.rgb(120, 140, 255)
+        c.drawRect(0f, gameH.toFloat(), w, gameH + 4f, fill)
+        val p = g.human
+        val y = gameH + height * 0.012f
+        val tl = g.timeLeft
+        val seconds = if (g.deathmatch || g.domination) kotlin.math.ceil(tl).toInt() else tl.toInt()
+        val clock = if (tl < 0f) "--:--" else "%02d:%02d".format(seconds / 60, seconds % 60)
+        val info = if (g.mode == Mode.BATTLE) {
+            if (g.ctf) "$clock  SQUADRE ${g.captures[0]} - ${g.captures[1]}"
+            else "$clock  PUNTI ${p.deathmatchScore}/${g.options.scoreLimit}"
+        } else "VITE: ${maxOf(p.lives, 0)}  CHIAVI: ${if (p.keys.isEmpty()) "-" else p.keys.sorted().joinToString(" ")}"
+        val hs = scale * 0.6f
+        screenText(c, hudSmall, info, w * 0.39f, y, hs, w * 0.74f)
+        val vel = if (p.speed > Original.BASE_SPEED) 2 else 1
+        val line2 = if (g.mode == Mode.ADVENTURE) {
+            val life = "LIFE".mapIndexed { i, ch -> if (p.letters[i]) ch else '-' }.joinToString("")
+            "PUNTI ${p.score}  $life  B${p.maxBombs} F${p.range} V$vel"
+        } else if (!p.alive) "SPETTATORE: ${g.cameraTarget().character.uppercase()}" else "BOMBE ${p.maxBombs}  FUOCO ${p.range}  VEL $vel"
+        screenText(c, hudSmall, line2, w * 0.39f, y + hudSmall.height * hs * 1.25f, hs, w * 0.74f)
+        if (g.deathmatch) {
+            val board = g.fighters.joinToString("  ") { "${if (it === p) "TU" else it.character.take(3).uppercase()} ${g.battleScore(it)}" }
+            screenText(c, hudSmall, board, w * 0.39f, y + hudSmall.height * hs * 2.5f, hs, w * 0.74f)
+        }
+        addButton(w * 0.78f, gameH + height * 0.015f, w * 0.97f, gameH + height * 0.065f, "MENU", Color.rgb(60, 60, 110)) {
+            if (g.finished) leaveMatch() else toggleMatchPause()
+        }
+    }
+
+    private fun drawDominationHud(c: Canvas, g: Game) {
+        val w = width.toFloat()
+        val topScale = scale * 0.72f
+        val bottomBarTop = gameH - hudSmall.height * topScale * 3.2f - 8f
+        val teamScores = IntArray(2)
+        for (f in g.fighters) teamScores[f.team and 1] += f.dominationScore
+        val tl = g.timeLeft
+        val seconds = kotlin.math.ceil(tl).toInt().coerceAtLeast(0)
+        val clock = if (tl < 0f) "--:--" else "%02d:%02d".format(seconds / 60, seconds % 60)
+
+        // Timer box centrato in alto, come nel riferimento Symbian.
+        val timerW = w * 0.23f
+        val timerH = hudBig.height * topScale * 1.25f + 8f
+        val timerLeft = (w - timerW) * 0.5f
+        fill.color = Color.rgb(31, 108, 168)
+        c.drawRect(timerLeft, 4f, timerLeft + timerW, 4f + timerH, fill)
+        fill.color = Color.rgb(10, 36, 72)
+        c.drawRect(timerLeft + 3f, 7f, timerLeft + timerW - 3f, 4f + timerH - 3f, fill)
+        screenText(c, hudBig, clock, w * 0.5f, 7f, topScale * 0.9f, timerW - 8f)
+
+        // Barra blu inferiore dell'HUD originale.
+        fill.color = Color.rgb(0, 95, 176)
+        c.drawRect(0f, bottomBarTop, w, gameH.toFloat(), fill)
+        fill.color = Color.rgb(18, 72, 128)
+        c.drawRect(0f, bottomBarTop, w, bottomBarTop + 2f, fill)
+
+        val scoreTop = bottomBarTop + 4f
+        val labelTop = scoreTop + hudBig.height * topScale * 0.9f
+        val trophyTop = labelTop + hudSmall.height * topScale * 1.15f
+        screenText(c, hudBig, teamScores[0].toString(), w * 0.12f, scoreTop, topScale * 0.9f, w * 0.17f)
+        screenText(c, hudBig, teamScores[1].toString(), w * 0.88f, scoreTop, topScale * 0.9f, w * 0.17f)
+        screenText(c, hudSmall, "TEAM 1", w * 0.12f, labelTop, topScale * 0.7f, w * 0.18f)
+        screenText(c, hudSmall, "TEAM 2", w * 0.88f, labelTop, topScale * 0.7f, w * 0.18f)
+        drawRoundTrophies(c, w * 0.12f, trophyTop, topScale * 0.32f, series.cupsFor(0))
+        drawRoundTrophies(c, w * 0.88f, trophyTop, topScale * 0.32f, series.cupsFor(1))
+
+        // Dati utili nella zona centrale, senza alterare troppo il layout originale.
+        val neutral = g.spinners.count { it.owner == null }
+        val owned0 = g.spinners.count { it.owner?.team == 0 }
+        val owned1 = g.spinners.count { it.owner?.team == 1 }
+        val center = "${owned0}-${owned1}${if (neutral > 0) "  N$neutral" else ""}"
+        screenText(c, hudSmall, center, w * 0.5f, labelTop, topScale * 0.7f, w * 0.24f)
+    }
+
+    /** Original team HUD assets, positions from 0x10022e28..0x10022f5c.
+     * Original x centres 30/162 in a 192px surface; map the visible 176px viewport by -8.
+     * Android control strip retained below the arena. */
+    private fun drawCtfHud(c: Canvas, g: Game) {
+        val w = width.toFloat(); val k = scale
+        val tl = g.timeLeft
+        val seconds = kotlin.math.ceil(tl).toInt().coerceAtLeast(0)
+        val clock = if (tl < 0f) "--:--" else "%02d:%02d".format(seconds / 60, seconds % 60)
+        val timer = Rect((w/2-20*k).toInt(), 0, (w/2+20*k).toInt(), (12*k).toInt())
+        hudTimerPanel.drawIn(c, 0, timer, pixel)
+        screenText(c, hudBig, clock, w/2, k, k*.85f, 38*k)
+        val bar = gameH - 16f*k
+        fill.color = Color.rgb(0, 95, 176)
+        c.drawRect(0f, bar, w, gameH.toFloat(), fill)
+        for (team in 0..1) {
+            val cx = (if (team == 0) 22f else 154f)*k
+            hudTeamPanel.drawIn(c, 0, Rect((cx-20*k).toInt(),bar.toInt(),(cx+20*k).toInt(),(bar+8*k).toInt()),pixel)
+            screenText(c, hudSmall, "TEAM ${team+1}", cx, bar, k*.8f, 40*k)
+            val count = g.options.winsNeeded.coerceIn(1,5)
+            val first = cx - (count-1)*4*k
+            for (i in 0 until count) {
+                val x = first + i*8*k
+                hudCup.drawIn(c, if(i < series.cupsFor(team)) 1 else 0,
+                    Rect((x-4*k).toInt(),(bar+8*k).toInt(),(x+4*k).toInt(),gameH),pixel)
+            }
+        }
+    }
+
+    /** Deathmatch HUD: layout based on Symbian reference (Player1/Bot1, signed
+     * scores above panels, blue/gold cups). More than two players are distributed
+     * in the same 176-pixel width, as an Android adaptation. */
+    private fun drawDeathmatchHud(c: Canvas, g: Game) {
+        val w = width.toFloat(); val k = scale
+        val tl = g.timeLeft
+        val seconds = kotlin.math.ceil(tl).toInt().coerceAtLeast(0)
+        val clock = if (tl < 0f) "--:--" else "%02d:%02d".format(seconds / 60, seconds % 60)
+        hudTimerPanel.drawIn(c, 0, Rect((w/2-20*k).toInt(), 0, (w/2+20*k).toInt(), (12*k).toInt()), pixel)
+        screenText(c, hudSmall, clock, w/2, k, k, 38*k)
+        val bar = gameH - 16f*k
+        fill.color = Color.rgb(0, 101, 165)
+        c.drawRect(0f, bar, w, gameH.toFloat(), fill)
+        val n = g.fighters.size
+        for ((i,f) in g.fighters.withIndex()) {
+            val cx = (if (n == 1) 88f else 22f + 132f*i/(n-1))*k
+            // Same native width as the original 40x8 panel; avoid overlap at four players.
+            val label = if (f === g.human) "Player1" else "Bot${f.id}"
+            hudTeamPanel.drawIn(c, 0, Rect((cx-20*k).toInt(),bar.toInt(),(cx+20*k).toInt(),(bar+8*k).toInt()), pixel)
+            screenText(c, hudSmall, label, cx, bar-2*k, .85f*k, 39*k)
+            screenText(c, hudSmall, f.deathmatchScore.toString(), cx, bar-13*k, k, 40*k)
+            val count = g.options.winsNeeded.coerceIn(1,5)
+            val first = cx-(count-1)*4*k
+            for (j in 0 until count) {
+                val x = first + j*8*k
+                hudCup.drawIn(c, if (j < series.cupsFor(f.id)) 1 else 0,
+                    Rect((x-4*k).toInt(),(bar+8*k).toInt(),(x+4*k).toInt(),gameH), pixel)
+            }
+        }
+    }
+
+    /** Native-coordinate inspired HUD; no original LMS screenshot yet. */
+    private fun drawLmsHud(c: Canvas, g: Game) {
+        val w = width.toFloat()
+        val k = scale
+        val tl = g.timeLeft
+        val seconds = kotlin.math.ceil(tl).toInt().coerceAtLeast(0)
+        val clock = if (tl < 0f) "--:--" else "%02d:%02d".format(seconds / 60, seconds % 60)
+        val tw = w * .23f
+        fill.color = Color.rgb(31, 108, 168)
+        c.drawRect((w-tw)/2f, 0f, (w+tw)/2f, 12f*k, fill)
+        screenText(c, hudBig, clock, w/2f, k, k*.65f, tw-2f*k)
+        val bar = gameH - 20f*k
+        fill.color = Color.rgb(0, 95, 176)
+        c.drawRect(0f, bar, w, gameH.toFloat(), fill)
+        val count = g.fighters.size
+        for ((i, f) in g.fighters.withIndex()) {
+            val colW = w/count
+            val cx = (i+.5f)*colW
+            val label = if (f === g.human) "P1" else "P${f.id+1}"
+            screenText(c, hudSmall, label, cx, bar+k, k*.8f, colW*.9f)
+            val state = if (f.alive) "1" else "0"
+            screenText(c, hudBig, state, cx, bar-10f*k, k*.65f, colW*.8f)
+            drawRoundTrophies(c, cx, bar+10f*k, k*.23f, series.cupsFor(f.id), g.options.winsNeeded, colW*.92f)
+        }
+    }
+
+    private fun drawRoundTrophies(c: Canvas, cx: Float, top: Float, k: Float, won: Int, slots: Int = 5, maxWidth: Float = width*.23f) {
+        val size = minOf((trophy.w * k).toInt(), ((maxWidth - (slots - 1)*2f)/slots).toInt()).coerceAtLeast(1)
+        val gap = size + 2
+        val start = cx - (slots * gap - 2) * 0.5f
+        val base = ((t * 6).toInt()) % trophy.frames
+        for (i in 0 until slots) {
+            val l = (start + i * gap).toInt()
+            val rect = Rect(l, top.toInt(), l + size, top.toInt() + size)
+            val p = if (i < won) pixel else Paint(pixel).apply { alpha = 70 }
+            trophy.drawIn(c, base, rect, p)
+        }
+    }
+
+    private fun toggleMatchPause() {
+        val g = game ?: return
+        if (g.finished) return
+        buttons.clear(); dpadPointer = -1
+        g.setPaused(!g.paused)
+        if (g.paused) assets.pauseMusic() else assets.startMusic()
+        assets.play("menu_select")
+    }
+
+    private fun leaveMatch() {
+        game = null; buttons.clear(); dpadPointer = -1
+        assets.play("menu_abort"); go(Screen.MAIN); assets.startMusic()
+    }
+
+    /** Dialogo di uscita originale (ARM 0x10023500): tre oggetti di testo,
+     * font 1, centri (W/2,70), (80,100), (115,100); NO selezionato.
+     * Il riquadro virtuale 176x208 viene centrato nell'area di gioco Android.
+     * Adattamento touch: YES/NO confermano direttamente come i tocchi originali.
+     */
+    private fun drawPause(c: Canvas) {
+        val k = min(width / 176f, gameH / 208f)
+        if (k <= 0f) return
+        val ox = (width - 176f * k) * .5f
+        val oy = (gameH - 208f * k) * .5f
+        fun px(x: Float) = ox + x * k
+        fun py(y: Float) = oy + y * k
+        fun caption(value: String, x: Float, y: Float, alpha: Int = 255) {
+            hudBig.draw(c, value, px(x), py(y - hudBig.height / 2f), k,
+                centered = true, alpha = alpha)
+        }
+        caption("EXIT GAME?", 88f, 70f)
+        // Modalita' di disegno 3 per la voce non selezionata: attenuazione
+        // approssimata; la modalita' 0 di NO usa il font a luminosita' piena.
+        caption("YES", 80f, 100f, 96)
+        caption("NO", 115f, 100f)
+        // Hitbox non sovrapposte, leggermente ampliate per il touch moderno.
+        addButton(px(48f), py(86f), px(97.5f), py(114f), "", 0) { leaveMatch() }
+        addButton(px(97.5f), py(86f), px(145f), py(114f), "", 0) { toggleMatchPause() }
+    }
+
+    private fun drawPad(c: Canvas) {
+        fill.color = Color.argb(70, 255, 255, 255)
+        c.drawCircle(dpadX, dpadY, dpadR, fill)
+        fill.color = Color.argb(170, 255, 255, 255)
+        val k = dpadR * 0.62f; val r = dpadR * 0.22f
+        c.drawCircle(dpadX, dpadY - k, r, fill)
+        c.drawCircle(dpadX, dpadY + k, r, fill)
+        c.drawCircle(dpadX - k, dpadY, r, fill)
+        c.drawCircle(dpadX + k, dpadY, r, fill)
+        // tasto bomba con lo sprite originale del menu
+        val s = (bombR * 1.6f).toInt()
+        menuBomb.drawIn(c, ((t * 3).toInt()) % 2, Rect((bombX - s / 2).toInt(), (bombY - s / 2).toInt(), (bombX + s / 2).toInt(), (bombY + s / 2).toInt()), pixel)
+        val g=game
+        if (g != null && g.human.alive && g.human.remote && !g.finished) {
+            val left=width*0.49f; val right=width*0.72f
+            val top=(bombY-bombR*2.15f).coerceAtLeast(gameH+height*.08f)
+            val bottom=top+bombR*.85f
+            addButton(left,top,right,bottom,"DETONATE",Color.rgb(128,55,24)) { g.human.wantDetonate=true }
+        }
+    }
+
+    private fun drawResult(c: Canvas, g: Game) {
+        val w = width.toFloat()
+        fill.color = Color.argb(170, 0, 0, 0)
+        c.drawRect(0f, 0f, w, gameH.toFloat(), fill)
+        if (g.won) {
+            val s = w * 0.25f
+            trophy.drawIn(c, ((t * 6).toInt()) % 4, Rect((w / 2 - s / 2).toInt(), (gameH * 0.12f).toInt(), (w / 2 + s / 2).toInt(), (gameH * 0.12f + s).toInt()), pixel)
+        }
+        screenText(c, hudBig, g.resultText, w / 2, gameH * 0.44f, scale * 0.7f, w * 0.92f)
+        val seriesMode = g.lastManStanding || g.domination || g.ctf || g.deathmatch
+        val champion = if (seriesMode) series.champion(g.options.winsNeeded) else null
+        if (seriesMode) {
+            val ids = if (g.domination || g.ctf) listOf(0, 1) else g.fighters.map { it.id }
+            val board = ids.joinToString("  ") { "${if (g.domination || g.ctf) "T" else "P"}${it+1} ${series.cupsFor(it)}" }
+            screenText(c, hudSmall, board, w/2, gameH*.555f, scale*.6f, w*.92f)
+            if (champion != null) screenText(c, hudSmall, if (champion == 0) "MATCH WON!" else "MATCH LOST", w/2, gameH*.60f, scale*.6f, w*.92f)
+        } else if (g.mode == Mode.BATTLE && !g.ctf) {
+            val board = g.fighters.sortedByDescending(g.battleScore).joinToString("  ") {
+                "${if (it === g.human) "TU" else it.character.take(3).uppercase()} ${g.battleScore(it)}"
+            }
+            screenText(c, hudSmall, board, w / 2, gameH * 0.555f, scale * 0.6f, w * 0.92f)
+        }
+        val again = when {
+            g.mode == Mode.ADVENTURE && g.won -> "AVANTI"
+            seriesMode && champion == null -> "NEXT ROUND"
+            g.mode == Mode.BATTLE -> "RIVINCITA"
+            else -> "RIPROVA"
+        }
+        addButton(w * 0.15f, gameH * 0.65f, w * 0.85f, gameH * 0.77f, again, Color.rgb(200, 70, 20)) {
+            when {
+                g.mode == Mode.ADVENTURE && g.won -> { levelIndex = (levelIndex + 1) % levelList().size; startGame() }
+                seriesMode && champion == null -> { series.nextRound(); startGame() }
+                g.mode == Mode.BATTLE -> newMatch()
+                else -> startGame()
+            }
+        }
+        addButton(w * 0.25f, gameH * 0.81f, w * 0.75f, gameH * 0.91f, "MENU", Color.rgb(60, 60, 110)) {
+            game = null; assets.play("menu_abort"); go(Screen.MAIN)
+        }
+    }
+
+    // ---------------- bottoni ----------------
+    private fun addButton(l: Float, tp: Float, r: Float, b: Float, label: String, color: Int, action: () -> Unit) {
+        buttons += Button(RectF(l, tp, r, b), label, color, action)
+    }
+
+    private fun drawButtons(c: Canvas) {
+        for (b in buttons) {
+            if (b.label.isEmpty()) continue
+            fill.color = b.color
+            c.drawRoundRect(b.rect, 14f, 14f, fill)
+            val k = b.rect.height() * 0.5f / hudSmall.height
+            screenText(c, hudSmall, b.label, b.rect.centerX(), b.rect.centerY() - hudSmall.height * k / 2f, k, b.rect.width() * 0.9f)
+        }
+    }
+
+    // ---------------- input ----------------
+    override fun onTouchEvent(e: MotionEvent): Boolean {
+        synchronized(lock) {
+            val idx = e.actionIndex
+            when (e.actionMasked) {
+                MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
+                    val x = e.getX(idx); val y = e.getY(idx)
+                    val btn = buttons.lastOrNull { it.rect.contains(x, y) }
+                    val g = game
+                    when {
+                        btn != null -> btn.action()
+                        screen == Screen.PLAY && g != null && !g.paused && !g.finished && g.human.alive && hypot(x - dpadX, y - dpadY) <= dpadR * 1.35f -> {
+                            if (dpadPointer == -1) { dpadPointer = e.getPointerId(idx); updateDpad(x, y) }
+                        }
+                        screen == Screen.PLAY && g != null && !g.paused && !g.finished && g.human.alive && hypot(x - bombX, y - bombY) <= bombR * 1.4f ->
+                            g.human.wantBomb = true
+                    }
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    for (i in 0 until e.pointerCount) if (e.getPointerId(i) == dpadPointer) updateDpad(e.getX(i), e.getY(i))
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP, MotionEvent.ACTION_CANCEL -> {
+                    if (e.actionMasked == MotionEvent.ACTION_CANCEL || e.getPointerId(idx) == dpadPointer) {
+                        dpadPointer = -1; game?.human?.wantDir = -1
+                    }
+                }
+            }
+        }
+        return true
+    }
+
+    private fun updateDpad(x: Float, y: Float) {
+        val g = game ?: return
+        if (!g.human.alive || g.finished || g.paused) return
+        val dx = x - dpadX; val dy = y - dpadY
+        g.human.wantDir = when {
+            hypot(dx, dy) < dpadR * 0.2f -> -1
+            abs(dx) > abs(dy) -> if (dx > 0) RIGHT else LEFT
+            else -> if (dy > 0) DOWN else UP
+        }
+    }
+
+    /** Tasto indietro: partita/selezione -> menu principale -> titolo -> esci. */
+    fun onBack(): Boolean = synchronized(lock) {
+        when (screen) {
+            Screen.PLAY -> {
+                if (game?.finished == true) leaveMatch()
+                else toggleMatchPause()
+                true
+            }
+            Screen.SELECT, Screen.SETTINGS, Screen.CREDITS, Screen.HELP -> { assets.play("menu_abort"); go(Screen.MAIN); true }
+            Screen.MODES -> { assets.play("menu_abort"); go(Screen.SELECT); true }
+            Screen.OPTIONS -> { assets.play("menu_abort"); go(Screen.MODES); true }
+            Screen.SPLASH -> { go(Screen.MAIN); true }
+            Screen.MAIN -> false
+        }
+    }
+
+    companion object {
+        private val HERO_STARS = listOf(67f to 33f, 56f to 12f)
+        private val MODE_STARS = listOf(131f to 33f, 111f to 11f)
+        const val VIEW_W = 176
+        val CHARS = listOf("worker", "girl", "fatman", "skater")
+        val DIFF = listOf("FACILE", "NORMALE", "DIFFICILE")
+        /** Tempo di partita come nell'originale (impostazione 0x6D): 1, 2, 3 minuti o infinito. */
+        val TIMES = intArrayOf(60, 120, 180, 0)   // 0 = infinito
+        val WINS = intArrayOf(1, 3, 5)
+        val SCORE_LIMITS = intArrayOf(5, 10, 15, 20)
+        val BONUS_NAMES = listOf("POCHI", "NORMALI", "MOLTI")
+        val REGROW_NAMES = listOf("VELOCI", "NORMALI", "LENTI")
+    }
+}
